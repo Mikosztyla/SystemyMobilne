@@ -3,7 +3,7 @@ import 'package:bursa_app/screens/login_screen.dart';
 import 'package:bursa_app/screens/profile/admin_panel_button.dart';
 import 'package:bursa_app/screens/profile/profile_header.dart';
 import 'package:bursa_app/screens/profile/switch_tile.dart';
-import 'package:bursa_app/widgets/settings_group.dart';
+import 'package:bursa_app/screens/profile/settings_group.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,7 +61,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   InfoTile(
                     icon: Icons.bed_rounded,
                     label: "Pokój",
-                    value: "${user.roomNumber} · ${user.floor} piętro",
+                    value: "${user.roomNumber} · ${user.floorLabel}",
                   ),
                   InfoTile(
                     icon: Icons.mail_outline_rounded,
@@ -71,7 +71,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
               SizedBox(height: 16),
-              if (user.isAdmin) AdminPanelButton(), //TODO on click
+              if (user.isAdmin) AdminPanelButton(),
               SizedBox(height: 16),
               Text(
                 "POWIADOMIENIA I WYGLĄD",
@@ -158,7 +158,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     AppUser user = AppUser.fromMap(
       doc.data()!,
-      FirebaseAuth.instance.currentUser!.email!,
+      uid
     );
 
     _notifications[UserFields.notifyDuties] = user.notifyDuties;

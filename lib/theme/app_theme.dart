@@ -22,6 +22,7 @@ class AppTheme {
       colorScheme: colorScheme,
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        errorMaxLines: 3,
       ),
       navigationBarTheme: NavigationBarThemeData(
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
@@ -38,13 +39,23 @@ class AppTheme {
           return IconThemeData(color: colorScheme.onSurfaceVariant);
         }),
       ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: colorScheme.primaryContainer,
+          selectedForegroundColor: colorScheme.onPrimaryContainer,
+        ),
+      ),
     );
 
     final textTheme = GoogleFonts.figtreeTextTheme(base.textTheme);
 
     return base.copyWith(
       textTheme: textTheme,
-      extensions: const [EventColors.light, StatusColors.light, AdminColors.light],
+      extensions: const [
+        EventColors.light,
+        StatusColors.light,
+        AdminColors.light,
+      ],
       appBarTheme: AppBarTheme(
         titleTextStyle: textTheme.headlineMedium?.copyWith(
           fontSize: 28,
