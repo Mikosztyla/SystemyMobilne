@@ -80,21 +80,19 @@ class LaundryRepository {
   }
 
   Stream<LaundryUserSettings> watchUserSettings(String uid) {
-    return _db
-        .collection(FirestoreCollections.users)
-        .doc(uid)
-        .snapshots()
-        .map((snapshot) {
-          final data = snapshot.data();
-          final name = [data?[UserFields.name], data?[UserFields.surname]]
-              .whereType<String>()
-              .where((part) => part.isNotEmpty)
-              .join(" ");
-          return (
-            name: name,
-            notifyLaundry: data?[UserFields.notifyLaundry] as bool? ?? true,
-          );
-        });
+    return _db.collection(FirestoreCollections.users).doc(uid).snapshots().map((
+      snapshot,
+    ) {
+      final data = snapshot.data();
+      final name = [
+        data?[UserFields.name],
+        data?[UserFields.surname],
+      ].whereType<String>().where((part) => part.isNotEmpty).join(" ");
+      return (
+        name: name,
+        notifyLaundry: data?[UserFields.notifyLaundry] as bool? ?? true,
+      );
+    });
   }
 
   Future<void> startWash({
@@ -184,6 +182,78 @@ class LaundryRepository {
       debugPrint("finishWash: $e");
       throw const LaundryException(
         "Nie udało się zakończyć prania. Spróbuj ponownie.",
+      );
+    }
+  }
+
+  Future<bool> _qrCodeTaken(String code, {String? exceptId}) async {
+    final result = await _machines
+        .where(MachineFields.qrCode, isEqualTo: code)
+        .get();
+    return result.docs.any((doc) => doc.id != exceptId);
+  }
+
+  Future<void> addMachine(Machine machine) async {
+    if (await _qrCodeTaken(machine.qrCode, exceptId: machine.id)) {
+      throw const LaundryException('Ten kod QR ma już inna pralka.');
+    }
+
+    final machineRef = _machines.doc();
+    try {
+      await machineRef.set(machine.toMap());
+    } on FirebaseException catch (_) {
+      throw const LaundryException(
+        "Nie udało się dodać urządzenia. Spróbuj ponownie",
+      );
+    }
+  }
+
+  Future<void> updateMachine(Machine machine) async {
+    if (await _qrCodeTaken(machine.qrCode, exceptId: machine.id)) {
+      throw const LaundryException('Ten kod QR ma już inna pralka.');
+    }
+
+    try {
+      await FirebaseFirestore.instance
+          .collection(FirestoreCollections.machines)
+          .doc(machine.id)
+          .update({
+            MachineFields.name: machine.name,
+            MachineFields.outOfOrder: machine.outOfOrder,
+            MachineFields.place: machine.place,
+            MachineFields.priceGrosze: machine.priceGrosze,
+            MachineFields.qrCode: machine.qrCode,
+          });
+    } on FirebaseException catch (_) {
+      throw const LaundryException(
+        "Nie udało się zapisać zmian. Spróbuj ponownie",
+      );
+    }
+  }
+
+  Future<void> deleteMachine(Machine machine) async {
+    final machineRef = _machines.doc(machine.id);
+
+    try {
+      await _db.runTransaction((tx) async {
+        final snapshot = await tx.get(machineRef);
+        final data = snapshot.data();
+        if (data == null) return;
+
+        final fresh = Machine.fromMap(snapshot.id, data);
+        if (fresh.isBusyAt(DateTime.now())) {
+          throw const LaundryException(
+            "Na tej pralce trwa pranie. Usuń ją, gdy się skończy.",
+          );
+        }
+
+        tx.delete(machineRef);
+      });
+    } on LaundryException {
+      rethrow;
+    } catch (e) {
+      throw const LaundryException(
+        "Nie udało się usunąć pralki. Spróbuj ponownie.",
       );
     }
   }

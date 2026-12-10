@@ -57,8 +57,7 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
       ),
-      body: Expanded(
-        child: StreamBuilder<List<AppUser>>(
+      body: StreamBuilder<List<AppUser>>(
           stream: _userStream,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
@@ -100,7 +99,6 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
             );
           },
         ),
-      ),
     );
   }
 
