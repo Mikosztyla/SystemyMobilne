@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:bursa_app/screens/admin_panel/laundry/machine_tile.dart';
-import 'package:bursa_app/services/laundry_repository.dart';
+import 'package:bursa_app/services/laundry/laundry_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../models/machine.dart';
-import '../../../services/laundry_exception.dart';
+import '../../../services/laundry/laundry_exception.dart';
 import 'machine_form_screen.dart';
 
 class AdminLaundryScreen extends StatefulWidget {
@@ -78,7 +78,7 @@ class _AdminLaundryScreenState extends State<AdminLaundryScreen> {
           }
 
           return ListView(
-            padding: EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 124),
             children: [
               for (var machine in machines) ...[
                 MachineTile(

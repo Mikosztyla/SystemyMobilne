@@ -5,17 +5,20 @@ import '../utils/date_utils.dart';
 
 class DayHeader extends StatelessWidget {
   final DateTime date;
+  final bool _showYear;
 
-  const DayHeader({super.key, required this.date});
+  const DayHeader({super.key, required this.date, this._showYear = false});
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final formatter = _showYear
+        ? DateFormat("EEEE · d MMM yyyy", "pl")
+        : DateFormat("EEEE · d MMM", "pl");
 
     return Text(
-      (isToday(date) ? "DZIŚ · " : "") +
-          DateFormat("EEEE · d MMM", "pl").format(date).toUpperCase(),
+      (isToday(date) ? "DZIŚ · " : "") + formatter.format(date).toUpperCase(),
       style: textTheme.headlineMedium?.copyWith(
         fontSize: 15,
         fontWeight: FontWeight.w700,

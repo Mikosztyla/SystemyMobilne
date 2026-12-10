@@ -1,11 +1,11 @@
 import 'package:bursa_app/models/app_user.dart';
 import 'package:bursa_app/screens/admin_panel/residents/confirm_email_alert.dart';
 import 'package:bursa_app/screens/utils/validators.dart';
-import 'package:bursa_app/services/resident_repository.dart';
+import 'package:bursa_app/services/resident/resident_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../services/resident_exception.dart';
+import '../../../services/resident/resident_exception.dart';
 import '../../../widgets/labeled_input_field.dart';
 
 class ResidentFormScreen extends StatefulWidget {

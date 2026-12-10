@@ -58,47 +58,47 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
         foregroundColor: colorScheme.onPrimary,
       ),
       body: StreamBuilder<List<AppUser>>(
-          stream: _userStream,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return Center(
-                child: CircularProgressIndicator(),
-              ); // TODO - co robimy w trakcie ładowania danych?
-            }
-            if (snapshot.hasError) {
-              return Center(
-                child: Text(snapshot.error.toString()),
-              ); // TODO - jakieś "nie udało się pobrać danych"
-            }
+        stream: _userStream,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(
+              child: CircularProgressIndicator(),
+            ); // TODO - co robimy w trakcie ładowania danych?
+          }
+          if (snapshot.hasError) {
+            return Center(
+              child: Text(snapshot.error.toString()),
+            ); // TODO - jakieś "nie udało się pobrać danych"
+          }
 
-            final users = snapshot.data!;
-            _sortUsers(users);
+          final users = snapshot.data!;
+          _sortUsers(users);
 
-            return ListView(
-              padding: EdgeInsets.all(16),
-              children: [
-                for (var i = 0; i < users.length; i++) ...[
-                  if (i == 0 || users[i].floor != users[i - 1].floor) ...[
-                    SizedBox(height: 4),
-                    FloorHeader(
-                      floor: users[i].floorLabel,
-                      residentsNumber: users
-                          .where((u) => u.floor == users[i].floor)
-                          .length,
-                    ),
-                    SizedBox(height: 8),
-                  ],
-                  ResidentTile(
-                    user: users[i],
-                    onDelete: () => _deleteUser(users[i]),
-                    onEdit: () => _openForm(users[i]),
-                  ),
+          return ListView(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 124),
+            children: [
+              for (var i = 0; i < users.length; i++) ...[
+                if (i == 0 || users[i].floor != users[i - 1].floor) ...[
                   SizedBox(height: 4),
+                  FloorHeader(
+                    floor: users[i].floorLabel,
+                    residentsNumber: users
+                        .where((u) => u.floor == users[i].floor)
+                        .length,
+                  ),
+                  SizedBox(height: 8),
                 ],
+                ResidentTile(
+                  user: users[i],
+                  onDelete: () => _deleteUser(users[i]),
+                  onEdit: () => _openForm(users[i]),
+                ),
+                SizedBox(height: 4),
               ],
-            );
-          },
-        ),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -128,7 +128,6 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
     });
   }
 
-
   Future<void> _openForm(AppUser? user) async {
     final saved = await Navigator.push<bool>(
       context,
@@ -142,11 +141,12 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(user == null ? 'Dodano nową mieszkankę' : 'Zapisano zmiany'),
+        content: Text(
+          user == null ? 'Dodano nową mieszkankę' : 'Zapisano zmiany',
+        ),
       ),
     );
   }
-
 
   Future<void> _deleteUser(AppUser user) async {
     final colorScheme = Theme.of(context).colorScheme;

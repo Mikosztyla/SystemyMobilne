@@ -6,8 +6,8 @@ import 'package:bursa_app/screens/laundry/sheets/sheet_button.dart';
 import 'package:bursa_app/screens/laundry/sheets/sheet_header.dart';
 import 'package:bursa_app/screens/laundry/sheets/sheet_info_tile.dart';
 import 'package:bursa_app/screens/laundry/status_chip.dart';
-import 'package:bursa_app/services/laundry_exception.dart';
-import 'package:bursa_app/services/laundry_store.dart';
+import 'package:bursa_app/services/laundry/laundry_exception.dart';
+import 'package:bursa_app/services/laundry/laundry_store.dart';
 import 'package:bursa_app/theme/status_colors.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -57,3 +57,16 @@ String? validatePrice(String? value) {
   if (price <= 0) return 'Cena musi być większa od zera';
   return null;
 }
+
+
+String? validateEnd(TimeOfDay start, TimeOfDay? end) {
+  String? error;
+  if (end != null) {
+    final startMinutes = start.hour * 60 + start.minute;
+    final endMinutes = end.hour * 60 + end.minute;
+    if (endMinutes <= startMinutes) {
+      error = 'Koniec musi być później niż początek';
+    }
+  }
+  return error;
+}

@@ -1,8 +1,8 @@
 import 'package:bursa_app/models/laundry_session.dart';
 import 'package:bursa_app/screens/laundry/fees_card.dart';
 import 'package:bursa_app/screens/laundry/laundry_format.dart';
-import 'package:bursa_app/services/laundry_fees.dart';
-import 'package:bursa_app/services/laundry_store.dart';
+import 'package:bursa_app/services/laundry/laundry_fees.dart';
+import 'package:bursa_app/services/laundry/laundry_store.dart';
 import 'package:bursa_app/screens/profile/settings_group.dart';
 import 'package:material_ui/material_ui.dart';
 
