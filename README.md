@@ -5,6 +5,12 @@ Proponowany projekt to aplikacja mobilna usprawniająca organizację życia codz
 ## Autorzy
 Mikołaj Gosztyła, Magdalena Pabisz
 
+## Status prac (11.12)
+- Panel administratora - zarządzenie mieszkańcami
+- Panel administratora - zarządzenie pralkami
+- Panel administratora - zarządzenie wydarzeniami
+- Kontynuacja prac nad modułem dyżurów
+
 ## Status prac (27.11)
 - Rozpoczęcie prac nad panelem administratora (główny ekran nawigacyjny)
 - Rozpoczęcie prac nad modułem dyżurów
