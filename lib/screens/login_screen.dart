@@ -1,7 +1,10 @@
 import 'package:bursa_app/screens/home_shell.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bursa_app/screens/utils/validators.dart';
+
+import '../models/firestore_collections.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -192,7 +195,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-                if (!keyboardOpen) SizedBox(height: 16), // TODO czy moge wywalić tego ifa?
+                if (!keyboardOpen) SizedBox(height: 16),
+                // TODO czy moge wywalić tego ifa?
               ],
             ],
           ),
@@ -216,6 +220,22 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
+
+      final uid = FirebaseAuth.instance.currentUser!.uid;
+      final doc = await FirebaseFirestore.instance
+          .collection(FirestoreCollections.users)
+          .doc(uid)
+          .get();
+
+      if (!doc.exists) {
+        await FirebaseAuth.instance.signOut();
+        if (!mounted) return;
+        setState(() {
+          _errorMessage = "To konto nie ma dostępu do aplikacji. Skontaktuj się z administratorem.";
+        });
+      }
+
+      if (!mounted) return;
     } on FirebaseAuthException catch (e) {
       setState(() {
         _errorMessage = switch (e.code) {
@@ -228,12 +248,18 @@ class _LoginScreenState extends State<LoginScreen> {
           _ => 'Błąd logowania (${e.code})',
         };
       });
+    } on FirebaseException catch (_){
+      await FirebaseAuth.instance.signOut();
+      setState(() {
+        _errorMessage = "Błąd bazy danych. Spróbuj ponownie";
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
-    if (!mounted) return;
 
-    setState(() {
-      _isLoading = false;
-    });
+    if (!mounted) return;
 
     if (_errorMessage == null) {
       Navigator.of(context).pushReplacement(

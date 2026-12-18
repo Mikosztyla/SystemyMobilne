@@ -1,0 +1,86 @@
+import 'dart:math';
+
+import 'package:bursa_app/services/resident_exception.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+
+import '../firebase_options.dart';
+import '../models/app_user.dart';
+import '../models/firestore_collections.dart';
+
+class ResidentRepository {
+  Future<FirebaseAuth> _secondaryAuth() async {
+    const name = 'secondary';
+    final existing = Firebase.apps.where((app) => app.name == name);
+    final app = existing.isNotEmpty
+        ? existing.first
+        : await Firebase.initializeApp(
+            name: name,
+            options: DefaultFirebaseOptions.currentPlatform,
+          );
+    return FirebaseAuth.instanceFor(app: app);
+  }
+
+  String _randomPassword() {
+    const chars = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#';
+    final random = Random.secure();
+    return List.generate(24, (_) => chars[random.nextInt(chars.length)]).join();
+  }
+
+  Future<void> addResident(AppUser user) async {
+    final auth = await _secondaryAuth();
+
+    try {
+      final credential = await auth.createUserWithEmailAndPassword(
+        email: user.email,
+        password: _randomPassword(),
+      );
+
+      try {
+        await FirebaseFirestore.instance
+            .collection(FirestoreCollections.users)
+            .doc(credential.user!.uid)
+            .set(user.toMap());
+      } catch (_) {
+        await credential.user!.delete();
+        rethrow;
+      }
+
+      await auth.setLanguageCode('pl');
+      await auth.sendPasswordResetEmail(email: user.email);
+    } on FirebaseAuthException catch (e) {
+      throw ResidentException(switch (e.code) {
+        'email-already-in-use' => 'Konto z tym adresem już istnieje',
+        'invalid-email' => 'Nieprawidłowy adres e-mail',
+        'network-request-failed' => 'Brak połączenia z internetem',
+        _ => 'Nie udało się dodać osoby. Spróbuj ponownie',
+      });
+    } on FirebaseException catch (_) {
+      throw const ResidentException(
+        'Nie udało się zapisać danych. Spróbuj ponownie',
+      );
+    } finally {
+      await auth.signOut();
+    }
+  }
+
+  Future<void> updateResident(AppUser user) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection(FirestoreCollections.users)
+          .doc(user.id)
+          .update({
+            UserFields.name: user.name,
+            UserFields.surname: user.surname,
+            UserFields.floor: user.floor,
+            UserFields.roomNumber: user.roomNumber,
+            UserFields.role: user.role.name,
+          });
+    } on FirebaseException catch (e) {
+      throw const ResidentException(
+        'Nie udało się zapisać zmian. Spróbuj ponownie',
+      );
+    }
+  }
+}
