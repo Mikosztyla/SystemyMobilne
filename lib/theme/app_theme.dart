@@ -21,6 +21,8 @@ class AppTheme {
     final base = ThemeData(
       colorScheme: colorScheme,
       inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: colorScheme.surfaceContainerLowest,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         errorMaxLines: 3,
       ),

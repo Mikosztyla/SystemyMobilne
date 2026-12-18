@@ -3,7 +3,7 @@ import 'package:bursa_app/models/current_session.dart';
 import 'package:bursa_app/models/firestore_collections.dart';
 import 'package:bursa_app/models/laundry_session.dart';
 import 'package:bursa_app/models/machine.dart';
-import 'package:bursa_app/services/laundry_exception.dart';
+import 'package:bursa_app/services/laundry/laundry_exception.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 

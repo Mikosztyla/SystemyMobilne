@@ -1,5 +1,5 @@
 import 'package:bursa_app/screens/laundry/laundry_format.dart';
-import 'package:bursa_app/services/laundry_store.dart';
+import 'package:bursa_app/services/laundry/laundry_store.dart';
 import 'package:bursa_app/theme/status_colors.dart';
 import 'package:material_ui/material_ui.dart';
 

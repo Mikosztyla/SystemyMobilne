@@ -1,5 +1,5 @@
 import 'package:bursa_app/models/machine.dart';
-import 'package:bursa_app/services/laundry_notifications.dart';
+import 'package:bursa_app/services/laundry/laundry_notifications.dart';
 
 class FreeMachineWatcher {
   final LaundryNotifications _notifications;

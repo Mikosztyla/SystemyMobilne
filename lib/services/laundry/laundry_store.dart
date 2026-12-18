@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:bursa_app/models/laundry_session.dart';
 import 'package:bursa_app/models/machine.dart';
-import 'package:bursa_app/services/free_machine_watcher.dart';
-import 'package:bursa_app/services/laundry_exception.dart';
-import 'package:bursa_app/services/laundry_notifications.dart';
-import 'package:bursa_app/services/laundry_repository.dart';
+import 'package:bursa_app/services/laundry/free_machine_watcher.dart';
+import 'package:bursa_app/services/laundry/laundry_exception.dart';
+import 'package:bursa_app/services/laundry/laundry_notifications.dart';
+import 'package:bursa_app/services/laundry/laundry_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 

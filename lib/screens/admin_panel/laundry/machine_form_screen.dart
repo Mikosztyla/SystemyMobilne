@@ -1,9 +1,9 @@
 import 'package:bursa_app/models/machine.dart';
 import 'package:bursa_app/screens/utils/validators.dart';
-import 'package:bursa_app/services/laundry_repository.dart';
+import 'package:bursa_app/services/laundry/laundry_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../services/laundry_exception.dart';
+import '../../../services/laundry/laundry_exception.dart';
 import '../../../theme/color_pair.dart';
 import '../../../widgets/choice_tile.dart';
 import '../../../widgets/labeled_input_field.dart';

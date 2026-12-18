@@ -1,13 +1,13 @@
 import 'dart:math';
 
-import 'package:bursa_app/services/resident_exception.dart';
+import 'package:bursa_app/services/resident/resident_exception.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
-import '../firebase_options.dart';
-import '../models/app_user.dart';
-import '../models/firestore_collections.dart';
+import '../../firebase_options.dart';
+import '../../models/app_user.dart';
+import '../../models/firestore_collections.dart';
 
 class ResidentRepository {
   Future<FirebaseAuth> _secondaryAuth() async {

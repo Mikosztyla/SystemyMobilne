@@ -1,0 +1,90 @@
+import 'package:bursa_app/models/event.dart';
+import 'package:bursa_app/screens/utils/date_utils.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../../models/firestore_collections.dart';
+import 'event_exception.dart';
+
+class EventRepository {
+  final FirebaseFirestore _db;
+
+  EventRepository({FirebaseFirestore? firestore})
+    : _db = firestore ?? FirebaseFirestore.instance;
+
+  CollectionReference<Map<String, dynamic>> get _events =>
+      _db.collection(FirestoreCollections.events);
+
+  Stream<List<Event>> watchUpcoming() {
+    return _events
+        .where(
+          EventFields.start,
+          isGreaterThanOrEqualTo: Timestamp.fromDate(
+            startOfDay(DateTime.now()),
+          ),
+        )
+        .orderBy(EventFields.start)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => Event.fromMap(doc.data(), doc.id))
+              .toList(),
+        );
+  }
+
+  Stream<List<Event>> watchPast(int limit) {
+    return _events
+        .where(
+          EventFields.start,
+          isLessThan: Timestamp.fromDate(startOfDay(DateTime.now())),
+        )
+        .orderBy(EventFields.start, descending: true)
+        .limit(limit)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => Event.fromMap(doc.data(), doc.id))
+              .toList(),
+        );
+  }
+
+  Future<void> addEvent(Event event) async {
+    final eventRef = _events.doc();
+    try {
+      await eventRef.set(event.toMap());
+    } on FirebaseException catch (_) {
+      throw const EventException(
+        "Nie udało się dodać wydarzenia. Spróbuj ponownie",
+      );
+    }
+  }
+
+  Future<void> updateEvent(Event event) async {
+    try {
+      await _events.doc(event.id).update({
+        EventFields.title: event.title,
+        EventFields.place: event.place,
+        EventFields.start: Timestamp.fromDate(event.start),
+        EventFields.end: event.end == null
+            ? null
+            : Timestamp.fromDate(event.end!),
+        EventFields.description: event.description,
+        EventFields.type: event.type.name,
+        EventFields.organizer: event.organizer,
+      });
+    } on FirebaseException catch (_) {
+      throw const EventException(
+        "Nie udało się zapisać zmian. Spróbuj ponownie",
+      );
+    }
+  }
+
+  Future<void> deleteEvent(Event event) async {
+    try {
+      await _events.doc(event.id).delete();
+    } on FirebaseException catch (_) {
+      throw const EventException(
+        "Nie udało się usunąć wydarzenia. Spróbuj ponownie.",
+      );
+    }
+  }
+}

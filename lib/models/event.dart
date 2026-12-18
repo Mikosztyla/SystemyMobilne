@@ -39,6 +39,16 @@ class Event {
     );
   }
 
+  Map<String, dynamic> toMap() => {
+    EventFields.title: title,
+    EventFields.place: place,
+    EventFields.start: Timestamp.fromDate(start),
+    EventFields.end: end == null ? null : Timestamp.fromDate(end!),
+    EventFields.description: description,
+    EventFields.type: type.name,
+    EventFields.organizer: organizer
+  };
+
   String get timeRange {
     final startText = timeFormat.format(start);
     if (end == null) return startText;
@@ -64,13 +74,14 @@ abstract final class EventFields {
 }
 
 enum EventType {
-  meeting("Spotkanie", Icons.groups_outlined),
-  religious("Wydarzenie religijne", Icons.church_outlined),
-  payment("Zbiórka opłat", Icons.payments_outlined),
-  other("Inne", Icons.celebration_outlined);
+  meeting("Spotkanie", "Spotkanie", Icons.groups_outlined),
+  religious("Wydarzenie religijne", "Religijne", Icons.church_outlined),
+  payment("Zbiórka opłat", "Zbiórka opłat", Icons.payments_outlined),
+  other("Inne", "Inne", Icons.celebration_outlined);
 
-  const EventType(this.label, this.icon);
+  const EventType(this.label, this.shortLabel, this.icon);
 
   final String label;
+  final String shortLabel;
   final IconData icon;
 }

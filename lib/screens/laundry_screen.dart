@@ -7,7 +7,7 @@ import 'package:bursa_app/screens/laundry/machine_card.dart';
 import 'package:bursa_app/screens/laundry/scanner/qr_scan_screen.dart';
 import 'package:bursa_app/screens/laundry/section_header.dart';
 import 'package:bursa_app/screens/laundry/sheets/my_wash_sheet.dart';
-import 'package:bursa_app/services/laundry_store.dart';
+import 'package:bursa_app/services/laundry/laundry_store.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LaundryScreen extends StatelessWidget {
