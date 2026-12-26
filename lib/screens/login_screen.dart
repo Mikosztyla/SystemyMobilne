@@ -72,12 +72,27 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         SizedBox(height: 10),
                         Text(
-                          "Napis pewnie jest jeszcze TODO. Zaloguj się kontem mieszkanki",
+                          '„Dom się buduje mądrością, a\u00A0roztropnością umacnia”',
+                          style: textTheme.titleLarge?.copyWith(
+                            color: colorScheme.onSurface,
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Prz 24,3',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: 32),
+                        Text(
+                          'Zaloguj się kontem mieszkanki',
                           style: textTheme.bodyLarge?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
                         ),
-                        SizedBox(height: 32),
+                        SizedBox(height: 12),
                         if (_errorMessage != null) ...[
                           Container(
                             padding: const EdgeInsets.symmetric(

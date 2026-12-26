@@ -33,8 +33,8 @@ class AppUser {
       role:
           UserRole.values.asNameMap()[data[UserFields.role]] ??
           UserRole.resident,
-      notifyLaundry: data[UserFields.notifyLaundry] as bool,
-      notifyDuties: data[UserFields.notifyDuties] as bool,
+      notifyLaundry: data[UserFields.notifyLaundry] as bool? ?? true,
+      notifyDuties: data[UserFields.notifyDuties] as bool? ?? true,
       id: id,
     );
   }
@@ -54,7 +54,11 @@ class AppUser {
 
   String get floorLabel => floorName(floor);
 
-  String get initials => name[0] + surname[0];
+  String get initials {
+    final first = name.isEmpty ? '' : name[0];
+    final second = surname.isEmpty ? '' : surname[0];
+    return (first + second).toUpperCase();
+  }
 }
 
 abstract final class UserFields {

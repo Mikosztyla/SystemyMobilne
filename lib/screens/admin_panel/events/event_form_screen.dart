@@ -82,13 +82,15 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 children: [
                   LabeledInputField(
                     label: "Kategoria",
-                    child: GridView.count(
-                      crossAxisCount: 2,
+                    child: GridView(
                       shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: 8,
-                      crossAxisSpacing: 8,
-                      childAspectRatio: 3.4,
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 8,
+                        crossAxisSpacing: 8,
+                        mainAxisExtent: 52,
+                      ),
                       children: [
                         for (final type in EventType.values)
                           ChoiceTile(

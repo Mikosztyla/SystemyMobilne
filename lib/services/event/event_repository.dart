@@ -1,6 +1,7 @@
 import 'package:bursa_app/models/event.dart';
 import 'package:bursa_app/screens/utils/date_utils.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../models/firestore_collections.dart';
 import 'event_exception.dart';
@@ -24,11 +25,7 @@ class EventRepository {
         )
         .orderBy(EventFields.start)
         .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => Event.fromMap(doc.data(), doc.id))
-              .toList(),
-        );
+        .map((snapshot) => _toEvents(snapshot));
   }
 
   Stream<List<Event>> watchPast(int limit) {
@@ -40,11 +37,7 @@ class EventRepository {
         .orderBy(EventFields.start, descending: true)
         .limit(limit)
         .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => Event.fromMap(doc.data(), doc.id))
-              .toList(),
-        );
+        .map((snapshot) => _toEvents(snapshot));
   }
 
   Future<void> addEvent(Event event) async {
@@ -86,5 +79,17 @@ class EventRepository {
         "Nie udało się usunąć wydarzenia. Spróbuj ponownie.",
       );
     }
+  }
+
+  List<Event> _toEvents(QuerySnapshot<Map<String, dynamic>> snapshot) {
+    final events = <Event>[];
+    for (final doc in snapshot.docs) {
+      try {
+        events.add(Event.fromMap(doc.data(), doc.id));
+      } catch (e) {
+        debugPrint('Pominięto wydarzenie ${doc.id} – złe dane: $e');
+      }
+    }
+    return events;
   }
 }

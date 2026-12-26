@@ -106,11 +106,17 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
     return FirebaseFirestore.instance
         .collection(FirestoreCollections.users)
         .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => AppUser.fromMap(doc.data(), doc.id))
-              .toList(),
-        );
+        .map((snapshot) {
+          final users = <AppUser>[];
+          for (final doc in snapshot.docs) {
+            try {
+              users.add(AppUser.fromMap(doc.data(), doc.id));
+            } catch (e) {
+              debugPrint("Pominięto mieszkankę ${doc.id} - złe dane $e");
+            }
+          }
+          return users;
+        });
   }
 
   void _sortUsers(List<AppUser> users) {
