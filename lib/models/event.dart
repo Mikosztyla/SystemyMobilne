@@ -76,7 +76,7 @@ abstract final class EventFields {
 enum EventType {
   meeting("Spotkanie", "Spotkanie", Icons.groups_outlined),
   religious("Wydarzenie religijne", "Religijne", Icons.church_outlined),
-  payment("Zbiórka opłat", "Zbiórka opłat", Icons.payments_outlined),
+  payment("Zbiórka opłat", "Zbiórka", Icons.payments_outlined),
   other("Inne", "Inne", Icons.celebration_outlined);
 
   const EventType(this.label, this.shortLabel, this.icon);

@@ -3,4 +3,5 @@ abstract final class FirestoreCollections {
   static const events = "events";
   static const machines = "machines";
   static const laundrySessions = "laundrySessions";
+  static const duties = "duties";
 }

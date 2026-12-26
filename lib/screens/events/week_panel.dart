@@ -33,7 +33,7 @@ class WeekPanel extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  FormatWeek(startDate, endDate),
+                  formatWeek(startDate, endDate),
                   style: textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w600,
                     fontSize: 18,
@@ -60,12 +60,5 @@ class WeekPanel extends StatelessWidget {
         ),
       ],
     );
-  }
-
-  String FormatWeek(DateTime start, DateTime end) {
-    if (start.month == end.month)
-      return start.day.toString() + DateFormat("-d MMMM", "pl").format(end);
-    return DateFormat("d MMMM", "pl").format(start) +
-        DateFormat("-d MMMM", "pl").format(end);
   }
 }

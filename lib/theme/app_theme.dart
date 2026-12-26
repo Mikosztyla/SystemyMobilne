@@ -1,4 +1,5 @@
 import 'package:bursa_app/theme/admin_colors.dart';
+import 'package:bursa_app/theme/duty_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:bursa_app/theme/status_colors.dart';
@@ -57,6 +58,7 @@ class AppTheme {
         EventColors.light,
         StatusColors.light,
         AdminColors.light,
+        DutyColors.light,
       ],
       appBarTheme: AppBarTheme(
         titleTextStyle: textTheme.headlineMedium?.copyWith(

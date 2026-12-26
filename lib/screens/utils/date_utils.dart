@@ -27,5 +27,16 @@ final timeFormat = DateFormat.Hm("pl");
 DateTime combineDate(DateTime date, TimeOfDay time) =>
     DateTime(date.year, date.month, date.day, time.hour, time.minute);
 
+String formatWeek(DateTime start, DateTime end) {
+  if (start.month == end.month) {
+    return start.day.toString() + DateFormat("-d MMMM", "pl").format(end);
+  }
+  return DateFormat("d MMMM", "pl").format(start) +
+      DateFormat("-d MMMM", "pl").format(end);
+}
+
+String weekKey(DateTime date) =>
+    DateFormat('yyyy-MM-dd').format(startOfWeek(date));
+
 String formatTime(TimeOfDay time) =>
     '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';

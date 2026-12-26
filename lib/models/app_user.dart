@@ -1,3 +1,5 @@
+import '../screens/utils/room_utils.dart';
+
 class AppUser {
   final String name;
   final String surname;
@@ -50,14 +52,7 @@ class AppUser {
 
   bool get isAdmin => role == UserRole.admin;
 
-  String get floorLabel => switch (floor) {
-    0 => "Parter",
-    1 => "I piętro",
-    2 => "II piętro",
-    3 => "III piętro",
-    4 => "IV piętro",
-    _ => "Piętro poza skalą",
-  };
+  String get floorLabel => floorName(floor);
 
   String get initials => name[0] + surname[0];
 }
