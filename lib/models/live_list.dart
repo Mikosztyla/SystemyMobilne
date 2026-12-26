@@ -1,0 +1,1 @@
+typedef LiveList<T> = ({List<T> items, bool fromCache});

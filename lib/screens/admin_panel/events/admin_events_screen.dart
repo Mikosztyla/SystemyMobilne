@@ -3,11 +3,16 @@ import 'dart:async';
 import 'package:bursa_app/screens/admin_panel/events/event_tile_admin.dart';
 import 'package:bursa_app/screens/events/day_header.dart';
 import 'package:bursa_app/screens/utils/date_utils.dart';
+import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../models/event.dart';
+import '../../../models/live_list.dart';
 import '../../../services/event/event_exception.dart';
 import '../../../services/event/event_repository.dart';
+import '../../../widgets/error_view.dart';
+import '../../../widgets/info_view.dart';
+import '../../../widgets/offline_banner.dart';
 import 'event_form_screen.dart';
 
 const pageSize = 20;
@@ -23,7 +28,7 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
   final _repository = EventRepository();
   bool _past = false;
   int _currentLimit = pageSize;
-  late Stream<List<Event>> _eventStream = _loadEvents();
+  late Stream<LiveList<Event>> _eventStream = _loadEvents();
   late final Timer _refreshTimer;
 
   @override
@@ -96,7 +101,6 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
                   _past = selection.first;
                   _currentLimit = pageSize;
                   _eventStream = _loadEvents();
-
                 });
               },
               showSelectedIcon: false,
@@ -104,66 +108,80 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
             ),
           ),
           Expanded(
-            child: StreamBuilder<List<Event>>(
+            child: StreamBuilder<LiveList<Event>>(
               key: ValueKey(_past),
               stream: _eventStream,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting &&
                     !snapshot.hasData) {
-                  return Center(
-                    child: CircularProgressIndicator(),
-                  ); // TODO - co robimy w trakcie ładowania danych?
+                  return LoadingView();
                 }
                 if (snapshot.hasError) {
-                  return Center(
-                    child: Text(snapshot.error.toString()),
-                  ); // TODO - jakieś "nie udało się pobrać danych"
+                  return ErrorView(error: snapshot.error);
                 }
 
-                final events = snapshot.data!;
+                final data = snapshot.data!;
 
-                if (events.isEmpty) {
-                  return Center(
-                    child: Text(
-                      _past
-                          ? "Brak minionych wydarzeń"
-                          : "Brak zaplanowanych wydarzeń",
-                    ),
+                if (data.items.isEmpty) {
+                  if (data.fromCache) {
+                    return const ErrorView(
+                      title: "Jesteś offline",
+                      message:
+                          "Połącz się z internetem, żeby zobaczyć wydarzenia.",
+                    );
+                  }
+                  return InfoView(
+                    icon: _past ? Icons.history : Icons.event_available_outlined,
+                    title: _past
+                        ? 'Brak minionych wydarzeń'
+                        : 'Brak nadchodzących wydarzeń',
+                    message: _past
+                        ? 'Zakończone wydarzenia pojawią się tutaj.'
+                        : 'Dodaj wydarzenie, aby mieszkanki mogły je zobaczyć.',
                   );
                 }
 
-                return ListView(
-                  padding: EdgeInsets.fromLTRB(16, 16, 16, 124),
+                final events = data.items;
+
+                return Column(
                   children: [
-                    for (var i = 0; i < events.length; i++) ...[
-                      if (i == 0 ||
-                          startOfDay(events[i].start) !=
-                              startOfDay(events[i - 1].start)) ...[
-                        if (i != 0) SizedBox(height: 8),
-                        DayHeader(date: events[i].start, showYear: true),
-                        SizedBox(height: 8),
-                      ],
-                      EventTileAdmin(
-                        event: events[i],
-                        onDelete: () => _deleteEvent(events[i]),
-                        onEdit: () => _openForm(events[i]),
+                    if (data.fromCache) OfflineBanner(),
+                    Expanded(
+                      child: ListView(
+                        padding: EdgeInsets.fromLTRB(16, 16, 16, 124),
+                        children: [
+                          for (var i = 0; i < events.length; i++) ...[
+                            if (i == 0 ||
+                                startOfDay(events[i].start) !=
+                                    startOfDay(events[i - 1].start)) ...[
+                              if (i != 0) SizedBox(height: 8),
+                              DayHeader(date: events[i].start, showYear: true),
+                              SizedBox(height: 8),
+                            ],
+                            EventTileAdmin(
+                              event: events[i],
+                              onDelete: () => _deleteEvent(events[i]),
+                              onEdit: () => _openForm(events[i]),
+                            ),
+                            SizedBox(height: 4),
+                          ],
+                          if (_past && events.length == _currentLimit)
+                            Center(
+                              child: TextButton.icon(
+                                onPressed: () => setState(() {
+                                  _currentLimit += pageSize;
+                                  _eventStream = _loadEvents();
+                                }),
+                                style: TextButton.styleFrom(
+                                  textStyle: const TextStyle(fontSize: 18),
+                                ),
+                                icon: Icon(Icons.expand_more_rounded, size: 24),
+                                label: Text("Pokaż starsze"),
+                              ),
+                            ),
+                        ],
                       ),
-                      SizedBox(height: 4),
-                    ],
-                    if (_past && events.length == _currentLimit)
-                      Center(
-                        child: TextButton.icon(
-                          onPressed: () => setState(() {
-                            _currentLimit += pageSize;
-                            _eventStream = _loadEvents();
-                          }),
-                          style: TextButton.styleFrom(
-                            textStyle: const TextStyle(fontSize: 18),
-                          ),
-                          icon: Icon(Icons.expand_more_rounded, size: 24),
-                          label: Text("Pokaż starsze"),
-                        ),
-                      ),
+                    ),
                   ],
                 );
               },
@@ -174,7 +192,7 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
     );
   }
 
-  Stream<List<Event>> _loadEvents() {
+  Stream<LiveList<Event>> _loadEvents() {
     return _past
         ? _repository.watchPast(_currentLimit)
         : _repository.watchUpcoming();

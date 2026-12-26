@@ -3,6 +3,7 @@ import 'package:bursa_app/models/current_session.dart';
 import 'package:bursa_app/models/event.dart';
 import 'package:bursa_app/models/firestore_collections.dart';
 import 'package:bursa_app/models/laundry_session.dart';
+import 'package:bursa_app/models/live_list.dart';
 import 'package:bursa_app/models/machine.dart';
 import 'package:bursa_app/services/laundry/laundry_exception.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -24,8 +25,8 @@ class LaundryRepository {
   CollectionReference<Map<String, dynamic>> get _sessions =>
       _db.collection(FirestoreCollections.laundrySessions);
 
-  Stream<List<Machine>> watchMachines() {
-    return _machines.snapshots().map((snapshot) {
+  Stream<LiveList<Machine>> watchMachines() {
+    return _machines.snapshots(includeMetadataChanges: true).map((snapshot) {
       final machines = <Machine>[];
       for (final doc in snapshot.docs) {
         try {
@@ -35,7 +36,7 @@ class LaundryRepository {
         }
       }
       machines.sort((a, b) => a.name.compareTo(b.name));
-      return machines;
+      return (items: machines, fromCache: snapshot.metadata.isFromCache);
     });
   }
 

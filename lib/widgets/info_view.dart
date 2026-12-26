@@ -1,7 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
-class EmptyWeekView extends StatelessWidget {
-  const EmptyWeekView({super.key});
+class InfoView extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String message;
+
+  const InfoView({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,24 +30,21 @@ class EmptyWeekView extends StatelessWidget {
                 color: colorScheme.surfaceContainer,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.event_available_outlined,
-                size: 64,
-                color: colorScheme.primary,
-              ),
+              child: Icon(icon, size: 64, color: colorScheme.primary),
             ),
             SizedBox(height: 16),
             Text(
-              "Spokojny tydzień",
+              title,
               style: textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: colorScheme.onSurface,
                 fontSize: 24,
               ),
+              textAlign: TextAlign.center,
             ),
             SizedBox(height: 12),
             Text(
-              "W tym tygodniu nic się nie dzieje. Gdy coś zostanie zaplanowane, zobaczysz to tutaj.",
+              message,
               style: textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),

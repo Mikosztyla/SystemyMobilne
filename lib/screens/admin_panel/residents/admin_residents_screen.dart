@@ -1,5 +1,7 @@
 import 'package:bursa_app/screens/admin_panel/residents/resident_form_screen.dart';
 import 'package:bursa_app/screens/admin_panel/residents/resident_tile.dart';
+import 'package:bursa_app/widgets/loading_view.dart';
+import 'package:bursa_app/widgets/offline_banner.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,9 @@ import 'dart:async';
 
 import '../../../models/app_user.dart';
 import '../../../models/firestore_collections.dart';
+import '../../../models/live_list.dart';
+import '../../../widgets/error_view.dart';
+import '../../../widgets/info_view.dart';
 import 'floor_header.dart';
 
 class AdminResidentsScreen extends StatefulWidget {
@@ -18,7 +23,7 @@ class AdminResidentsScreen extends StatefulWidget {
 }
 
 class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
-  late Stream<List<AppUser>> _userStream;
+  late Stream<LiveList<AppUser>> _userStream;
   late final Timer _refreshTimer;
 
   @override
@@ -57,44 +62,63 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
       ),
-      body: StreamBuilder<List<AppUser>>(
+      body: StreamBuilder<LiveList<AppUser>>(
         stream: _userStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(
-              child: CircularProgressIndicator(),
-            ); // TODO - co robimy w trakcie ładowania danych?
+            return LoadingView();
           }
           if (snapshot.hasError) {
-            return Center(
-              child: Text(snapshot.error.toString()),
-            ); // TODO - jakieś "nie udało się pobrać danych"
+            return ErrorView(error: snapshot.error);
           }
 
-          final users = snapshot.data!;
+          final data = snapshot.data!;
+
+          if (data.items.isEmpty) {
+            if (data.fromCache) {
+              return const ErrorView(
+                title: "Jesteś offline",
+                message: "Połącz się z internetem, żeby zobaczyć mieszkanki.",
+              );
+            }
+            return const InfoView(
+              icon: Icons.group_outlined,
+              title: 'Brak mieszkanek',
+              message: 'Dodaj pierwszą mieszkankę.',
+            );
+          }
+
+          final users = data.items;
           _sortUsers(users);
 
-          return ListView(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, 124),
+          return Column(
             children: [
-              for (var i = 0; i < users.length; i++) ...[
-                if (i == 0 || users[i].floor != users[i - 1].floor) ...[
-                  SizedBox(height: 4),
-                  FloorHeader(
-                    floor: users[i].floorLabel,
-                    residentsNumber: users
-                        .where((u) => u.floor == users[i].floor)
-                        .length,
-                  ),
-                  SizedBox(height: 8),
-                ],
-                ResidentTile(
-                  user: users[i],
-                  onDelete: () => _deleteUser(users[i]),
-                  onEdit: () => _openForm(users[i]),
+              if (data.fromCache) OfflineBanner(),
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 124),
+                  children: [
+                    for (var i = 0; i < users.length; i++) ...[
+                      if (i == 0 || users[i].floor != users[i - 1].floor) ...[
+                        SizedBox(height: 4),
+                        FloorHeader(
+                          floor: users[i].floorLabel,
+                          residentsNumber: users
+                              .where((u) => u.floor == users[i].floor)
+                              .length,
+                        ),
+                        SizedBox(height: 8),
+                      ],
+                      ResidentTile(
+                        user: users[i],
+                        onDelete: () => _deleteUser(users[i]),
+                        onEdit: () => _openForm(users[i]),
+                      ),
+                      SizedBox(height: 4),
+                    ],
+                  ],
                 ),
-                SizedBox(height: 4),
-              ],
+              ),
             ],
           );
         },
@@ -102,10 +126,10 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
     );
   }
 
-  Stream<List<AppUser>> _loadUsers() {
+  Stream<LiveList<AppUser>> _loadUsers() {
     return FirebaseFirestore.instance
         .collection(FirestoreCollections.users)
-        .snapshots()
+        .snapshots(includeMetadataChanges: true)
         .map((snapshot) {
           final users = <AppUser>[];
           for (final doc in snapshot.docs) {
@@ -115,7 +139,7 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
               debugPrint("Pominięto mieszkankę ${doc.id} - złe dane $e");
             }
           }
-          return users;
+          return (items: users, fromCache: snapshot.metadata.isFromCache);
         });
   }
 

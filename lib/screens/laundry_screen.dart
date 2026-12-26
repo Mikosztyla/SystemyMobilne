@@ -10,6 +10,10 @@ import 'package:bursa_app/screens/laundry/sheets/my_wash_sheet.dart';
 import 'package:bursa_app/services/laundry/laundry_store.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../widgets/error_view.dart';
+import '../widgets/loading_view.dart';
+import '../widgets/offline_banner.dart';
+
 class LaundryScreen extends StatelessWidget {
   final LaundryStore store;
 
@@ -23,21 +27,36 @@ class LaundryScreen extends StatelessWidget {
         listenable: store,
         builder: (context, _) {
           if (!store.isReady) {
-            return Center(
-              child: store.error != null
-                  ? Text(store.error!)
-                  : const CircularProgressIndicator(),
+            return store.error != null
+                ? ErrorView(message: store.error!)
+                : const LoadingView();
+          }
+
+          if (store.isOffline && store.machines.isEmpty) {
+            return const ErrorView(
+              title: 'Jesteś offline',
+              message: 'Połącz się z internetem, żeby zobaczyć pralki.',
             );
           }
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          return Column(
             children: [
-              _ScanButton(onPressed: () => _scan(context)),
-              const SizedBox(height: 20),
-              ..._buildMachines(context),
-              const SizedBox(height: 14),
-              ..._buildFees(context),
+              if (store.isOffline) ...[
+                OfflineBanner(),
+                const SizedBox(height: 12),
+              ],
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                  children: [
+                    _ScanButton(onPressed: () => _scan(context)),
+                    const SizedBox(height: 20),
+                    ..._buildMachines(context),
+                    const SizedBox(height: 14),
+                    ..._buildFees(context),
+                  ],
+                ),
+              ),
             ],
           );
         },
@@ -110,9 +129,8 @@ class LaundryScreen extends StatelessWidget {
   }
 
   void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 }
 

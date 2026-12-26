@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../models/firestore_collections.dart';
+import '../../models/live_list.dart';
 import 'event_exception.dart';
 
 class EventRepository {
@@ -15,7 +16,7 @@ class EventRepository {
   CollectionReference<Map<String, dynamic>> get _events =>
       _db.collection(FirestoreCollections.events);
 
-  Stream<List<Event>> watchUpcoming() {
+  Stream<LiveList<Event>> watchUpcoming() {
     return _events
         .where(
           EventFields.start,
@@ -24,11 +25,11 @@ class EventRepository {
           ),
         )
         .orderBy(EventFields.start)
-        .snapshots()
+        .snapshots(includeMetadataChanges: true)
         .map((snapshot) => _toEvents(snapshot));
   }
 
-  Stream<List<Event>> watchPast(int limit) {
+  Stream<LiveList<Event>> watchPast(int limit) {
     return _events
         .where(
           EventFields.start,
@@ -36,7 +37,7 @@ class EventRepository {
         )
         .orderBy(EventFields.start, descending: true)
         .limit(limit)
-        .snapshots()
+        .snapshots(includeMetadataChanges: true)
         .map((snapshot) => _toEvents(snapshot));
   }
 
@@ -81,7 +82,7 @@ class EventRepository {
     }
   }
 
-  List<Event> _toEvents(QuerySnapshot<Map<String, dynamic>> snapshot) {
+  LiveList<Event> _toEvents(QuerySnapshot<Map<String, dynamic>> snapshot) {
     final events = <Event>[];
     for (final doc in snapshot.docs) {
       try {
@@ -90,6 +91,6 @@ class EventRepository {
         debugPrint('Pominięto wydarzenie ${doc.id} – złe dane: $e');
       }
     }
-    return events;
+    return (items: events, fromCache: snapshot.metadata.isFromCache);
   }
 }

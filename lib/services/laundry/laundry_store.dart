@@ -9,6 +9,8 @@ import 'package:bursa_app/services/laundry/laundry_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../models/live_list.dart';
+
 class LaundryStore extends ChangeNotifier {
   static const _clockInterval = Duration(seconds: 30);
 
@@ -29,6 +31,8 @@ class LaundryStore extends ChangeNotifier {
   bool _isReady = false;
   String? _error;
   bool _disposed = false;
+  bool _isOffline = false;
+  bool get isOffline => _isOffline;
 
   LaundryStore({
     LaundryRepository? repository,
@@ -192,8 +196,9 @@ class LaundryStore extends ChangeNotifier {
     LaundryNotifications.instance.sync(washes, enabled: _notifyLaundry);
   }
 
-  void _onMachines(List<Machine> machines) {
-    _machines = machines;
+  void _onMachines(LiveList<Machine> data) {
+    _machines = data.items;
+    _isOffline = data.fromCache;
     _now = DateTime.now();
     _isReady = true;
     _error = null;

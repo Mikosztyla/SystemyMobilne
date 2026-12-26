@@ -1,6 +1,7 @@
 import 'package:bursa_app/models/firestore_collections.dart';
-import 'package:bursa_app/screens/events/empty_week_view.dart';
 import 'package:bursa_app/screens/events/week_panel.dart';
+import 'package:bursa_app/widgets/error_view.dart';
+import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'dart:async';
@@ -8,6 +9,9 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/event.dart';
+import '../../models/live_list.dart';
+import '../../widgets/info_view.dart';
+import '../../widgets/offline_banner.dart';
 import '../utils/date_utils.dart';
 import 'day_header.dart';
 import 'event_tile.dart';
@@ -21,7 +25,7 @@ class EventScreen extends StatefulWidget {
 
 class _EventScreenState extends State<EventScreen> {
   DateTime _weekStart = startOfWeek(DateTime.now());
-  late Stream<List<Event>> _eventsStream;
+  late Stream<LiveList<Event>> _eventsStream;
   late final Timer _refreshTimer;
   final _todayKey = GlobalKey();
   bool _didAutoScroll = false;
@@ -54,25 +58,33 @@ class _EventScreenState extends State<EventScreen> {
             startDate: _weekStart,
           ),
           Expanded(
-            child: StreamBuilder<List<Event>>(
+            child: StreamBuilder<LiveList<Event>>(
               stream: _eventsStream,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return Center(
-                    child: CircularProgressIndicator(),
-                  ); // TODO - co robimy w trakcie ładowania danych?
+                  return LoadingView();
                 }
                 if (snapshot.hasError) {
-                  return Center(
-                    child: Text(snapshot.error.toString()),
-                  ); // TODO - jakieś "nie udało się pobrać danych"
+                  return ErrorView(error: snapshot.error);
                 }
 
-                if (snapshot.data!.isEmpty) {
-                  return EmptyWeekView();
+                final data = snapshot.data!;
+
+                if (data.items.isEmpty) {
+                  if (data.fromCache) {
+                    return const ErrorView(
+                      title: "Jesteś offline",
+                      message: "Połącz się z internetem, żeby zobaczyć wydarzenia.",
+                    );
+                  }
+                  return InfoView(
+                    icon: Icons.event_available_outlined,
+                    title: 'Spokojny tydzień',
+                    message: 'W tym tygodniu nic się nie dzieje. Gdy coś zostanie zaplanowane, zobaczysz to tutaj.',
+                  );
                 }
 
-                final events = _mapEventList(snapshot.data!);
+                final events = _mapEventList(data.items);
                 final scrollTarget = _scrollTargetDay(events);
 
                 if (!_didAutoScroll && scrollTarget != null) {
@@ -88,21 +100,28 @@ class _EventScreenState extends State<EventScreen> {
                   _didAutoScroll = true;
                 }
 
-                return ListView(
-                  padding: EdgeInsets.all(16),
+                return Column(
                   children: [
-                    for (var i = 0; i < 7; i++)
-                      if (events[i].isNotEmpty) ...[
-                        DayHeader(
-                          key: i == scrollTarget ? _todayKey : null,
-                          date: addDays(_weekStart, i),
-                        ),
-                        SizedBox(height: 8),
-                        for (final e in events[i]) ...[
-                          EventTile(event: e),
-                          SizedBox(height: 12),
+                    if (data.fromCache) OfflineBanner(),
+                    Expanded(
+                      child: ListView(
+                        padding: EdgeInsets.all(16),
+                        children: [
+                          for (var i = 0; i < 7; i++)
+                            if (events[i].isNotEmpty) ...[
+                              DayHeader(
+                                key: i == scrollTarget ? _todayKey : null,
+                                date: addDays(_weekStart, i),
+                              ),
+                              SizedBox(height: 8),
+                              for (final e in events[i]) ...[
+                                EventTile(event: e),
+                                SizedBox(height: 12),
+                              ],
+                            ],
                         ],
-                      ],
+                      ),
+                    ),
                   ],
                 );
               },
@@ -113,7 +132,7 @@ class _EventScreenState extends State<EventScreen> {
     );
   }
 
-  Stream<List<Event>> _loadEvents() {
+  Stream<LiveList<Event>> _loadEvents() {
     return FirebaseFirestore.instance
         .collection(FirestoreCollections.events)
         .where(
@@ -125,11 +144,14 @@ class _EventScreenState extends State<EventScreen> {
           isLessThan: Timestamp.fromDate(addDays(_weekStart, 7)),
         )
         .orderBy(EventFields.start)
-        .snapshots()
+        .snapshots(includeMetadataChanges: true)
         .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => Event.fromMap(doc.data(), doc.id))
-              .toList(),
+          (snapshot) => (
+            items: snapshot.docs
+                .map((doc) => Event.fromMap(doc.data(), doc.id))
+                .toList(),
+            fromCache: snapshot.metadata.isFromCache,
+          ),
         );
   }
 
@@ -142,7 +164,7 @@ class _EventScreenState extends State<EventScreen> {
     return days;
   }
 
-  void _changeWeek(int days){
+  void _changeWeek(int days) {
     setState(() {
       _weekStart = addDays(_weekStart, days);
       _eventsStream = _loadEvents();

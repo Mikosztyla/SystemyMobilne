@@ -6,6 +6,9 @@ import 'package:bursa_app/services/laundry/laundry_store.dart';
 import 'package:bursa_app/screens/profile/settings_group.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../widgets/error_view.dart';
+import '../../widgets/offline_banner.dart';
+
 class FeesHistoryScreen extends StatelessWidget {
   final LaundryStore store;
 
@@ -19,32 +22,46 @@ class FeesHistoryScreen extends StatelessWidget {
         listenable: store,
         builder: (context, _) {
           final months = LaundryFees.byMonth(store.mySessions);
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          if (store.isOffline && months.isEmpty) {
+            return const ErrorView(
+              title: 'Jesteś offline',
+              message: 'Połącz się z internetem, żeby zobaczyć historię prań.',
+            );
+          }
+
+          return Column(
             children: [
-              FeesCard(store: store),
-              if (months.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Text(
-                    "Nie masz jeszcze żadnych prań.",
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              for (final entry in months.entries) ...[
-                const SizedBox(height: 20),
-                _MonthHeader(
-                  month: entry.key,
-                  totalGrosze: LaundryFees.totalGrosze(entry.value),
-                ),
-                const SizedBox(height: 8),
-                SettingsGroup(
+              if (store.isOffline) ...[OfflineBanner(), SizedBox(height: 12)],
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                   children: [
-                    for (final session in entry.value)
-                      _SessionTile(session: session),
+                    FeesCard(store: store),
+                    if (months.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 24),
+                        child: Text(
+                          "Nie masz jeszcze żadnych prań.",
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    for (final entry in months.entries) ...[
+                      const SizedBox(height: 20),
+                      _MonthHeader(
+                        month: entry.key,
+                        totalGrosze: LaundryFees.totalGrosze(entry.value),
+                      ),
+                      const SizedBox(height: 8),
+                      SettingsGroup(
+                        children: [
+                          for (final session in entry.value)
+                            _SessionTile(session: session),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
-              ],
+              ),
             ],
           );
         },

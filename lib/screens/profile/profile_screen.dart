@@ -4,11 +4,13 @@ import 'package:bursa_app/screens/profile/admin_panel_button.dart';
 import 'package:bursa_app/screens/profile/profile_header.dart';
 import 'package:bursa_app/screens/profile/switch_tile.dart';
 import 'package:bursa_app/screens/profile/settings_group.dart';
+import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bursa_app/models/app_user.dart';
 
+import '../../widgets/error_view.dart';
 import 'constants.dart';
 import 'info_tile.dart';
 
@@ -40,14 +42,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         future: _userFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(
-              child: CircularProgressIndicator(),
-            ); // TODO - co robimy w trakcie ładowania danych?
+            return LoadingView();
           }
           if (snapshot.hasError) {
-            return Text(
-              snapshot.error.toString(),
-            ); // TODO - jakieś "nie udało się pobrać danych"
+            return ErrorView(error: snapshot.error);
           }
 
           final user = snapshot.data!;
@@ -156,10 +154,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         .doc(uid)
         .get();
 
-    AppUser user = AppUser.fromMap(
-      doc.data()!,
-      uid
-    );
+    AppUser user = AppUser.fromMap(doc.data()!, uid);
 
     _notifications[UserFields.notifyDuties] = user.notifyDuties;
     _notifications[UserFields.notifyLaundry] = user.notifyLaundry;

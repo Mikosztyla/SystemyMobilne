@@ -1,4 +1,5 @@
 import 'package:bursa_app/models/firestore_collections.dart';
+import 'package:bursa_app/models/live_list.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
@@ -15,14 +16,14 @@ class DutyRepository {
   CollectionReference<Map<String, dynamic>> get _duties =>
       _db.collection(FirestoreCollections.duties);
 
-  Stream<List<Duty>> watchWeek(DateTime weekStart, int floor) {
+  Stream<LiveList<Duty>> watchWeek(DateTime weekStart, int floor) {
     return _duties
         .where(
           DutyFields.start,
           isEqualTo: weekKey(weekStart),
         )
         .where(DutyFields.floor, isEqualTo: floor)
-        .snapshots()
+        .snapshots(includeMetadataChanges: true)
         .map((snapshot) {
           final duties = <Duty>[];
           for (final doc in snapshot.docs) {
@@ -33,7 +34,7 @@ class DutyRepository {
             }
           }
           duties.sort((a, b) => a.type.index.compareTo(b.type.index));
-          return duties;
+          return (items: duties, fromCache: snapshot.metadata.isFromCache);
         });
   }
 

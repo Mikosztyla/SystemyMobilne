@@ -2,10 +2,15 @@ import 'dart:async';
 
 import 'package:bursa_app/screens/admin_panel/laundry/machine_tile.dart';
 import 'package:bursa_app/services/laundry/laundry_repository.dart';
+import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../models/live_list.dart';
 import '../../../models/machine.dart';
 import '../../../services/laundry/laundry_exception.dart';
+import '../../../widgets/error_view.dart';
+import '../../../widgets/info_view.dart';
+import '../../../widgets/offline_banner.dart';
 import 'machine_form_screen.dart';
 
 class AdminLaundryScreen extends StatefulWidget {
@@ -17,7 +22,8 @@ class AdminLaundryScreen extends StatefulWidget {
 
 class _AdminLaundryScreenState extends State<AdminLaundryScreen> {
   final _repository = LaundryRepository();
-  late final Stream<List<Machine>> _machineStream = _repository.watchMachines();
+  late final Stream<LiveList<Machine>> _machineStream = _repository
+      .watchMachines();
   late final Timer _refreshTimer;
 
   @override
@@ -55,39 +61,52 @@ class _AdminLaundryScreenState extends State<AdminLaundryScreen> {
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
       ),
-      body: StreamBuilder<List<Machine>>(
+      body: StreamBuilder<LiveList<Machine>>(
         stream: _machineStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(
-              child: CircularProgressIndicator(),
-            ); // TODO - co robimy w trakcie ładowania danych?
+            return LoadingView();
           }
           if (snapshot.hasError) {
-            return Center(
-              child: Text(snapshot.error.toString()),
-            ); // TODO - jakieś "nie udało się pobrać danych"
+            return ErrorView(error: snapshot.error);
           }
 
-          final machines = snapshot.data!;
+          final data = snapshot.data!;
 
-          if (machines.isEmpty) {
-            return const Center(
-              child: Text("Nie dodano jeszcze żadnej pralki"),
+          if (data.items.isEmpty) {
+            if (data.fromCache) {
+              return const ErrorView(
+                title: "Jesteś offline",
+                message: "Połącz się z internetem, żeby zobaczyć pralki.",
+              );
+            }
+            return InfoView(
+              icon: Icons.local_laundry_service_outlined,
+              title: 'Brak pralek',
+              message: 'Nie dodano jeszcze żadnej pralki.',
             );
           }
 
-          return ListView(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, 124),
+          final machines = data.items;
+
+          return Column(
             children: [
-              for (var machine in machines) ...[
-                MachineTile(
-                  machine: machine,
-                  onDelete: () => _deleteMachine(machine),
-                  onEdit: () => _openForm(machine),
+              if (data.fromCache) OfflineBanner(),
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 124),
+                  children: [
+                    for (var machine in machines) ...[
+                      MachineTile(
+                        machine: machine,
+                        onDelete: () => _deleteMachine(machine),
+                        onEdit: () => _openForm(machine),
+                      ),
+                      SizedBox(height: 4),
+                    ],
+                  ],
                 ),
-                SizedBox(height: 4),
-              ],
+              ),
             ],
           );
         },

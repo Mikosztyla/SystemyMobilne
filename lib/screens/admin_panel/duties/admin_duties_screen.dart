@@ -2,10 +2,15 @@ import 'package:bursa_app/screens/admin_panel/duties/duty_tile_admin.dart';
 import 'package:bursa_app/screens/events/week_panel.dart';
 import 'package:bursa_app/screens/utils/date_utils.dart';
 import 'package:bursa_app/services/duty/duty_repository.dart';
+import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../models/duty.dart';
+import '../../../models/live_list.dart';
 import '../../../services/duty/duty_exception.dart';
+import '../../../widgets/error_view.dart';
+import '../../../widgets/info_view.dart';
+import '../../../widgets/offline_banner.dart';
 import 'duty_form_screen.dart';
 
 class AdminDutiesScreen extends StatefulWidget {
@@ -20,7 +25,7 @@ class _AdminDutiesScreenState extends State<AdminDutiesScreen> {
   int _floor = 1;
   final _repository = DutyRepository();
   List<Duty> duties = [];
-  late Stream<List<Duty>> _dutyStream = _repository.watchWeek(
+  late Stream<LiveList<Duty>> _dutyStream = _repository.watchWeek(
     _weekStart,
     _floor,
   );
@@ -71,41 +76,53 @@ class _AdminDutiesScreenState extends State<AdminDutiesScreen> {
             ),
           ),
           Expanded(
-            child: StreamBuilder(
+            child: StreamBuilder<LiveList<Duty>>(
               key: ValueKey('$_weekStart-$_floor'),
               stream: _dutyStream,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting &&
                     !snapshot.hasData) {
-                  return Center(
-                    child: CircularProgressIndicator(),
-                  ); // TODO - co robimy w trakcie ładowania danych?
+                  return LoadingView();
                 }
                 if (snapshot.hasError) {
-                  return Center(
-                    child: Text(snapshot.error.toString()),
-                  ); // TODO - jakieś "nie udało się pobrać danych"
+                  return ErrorView(error: snapshot.error);
                 }
 
-                duties = snapshot.data!;
+                final data = snapshot.data!;
+                duties = data.items;
 
-                if (duties.isEmpty) {
-                  return Center(
-                    child: Text("Brak przydzielonych dyżurów w tym tygodniu"),
+                if (data.items.isEmpty) {
+                  if (data.fromCache) {
+                    return const ErrorView(
+                      title: "Jesteś offline",
+                      message: "Połącz się z internetem, żeby zobaczyć przydzielone dyżury.",
+                    );
+                  }
+                  return InfoView(
+                    icon: Icons.assignment_ind_outlined,
+                    title: 'Brak dyżurów w tym tygodniu',
+                    message: 'Przydziel dyżury, aby mieszkanki zobaczyły swój grafik.',
                   );
                 }
 
-                return ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 124),
+                return Column(
                   children: [
-                    for (var i = 0; i < duties.length; i++) ...[
-                      DutyTileAdmin(
-                        duty: duties[i],
-                        onEdit: () => _openForm(duties[i]),
-                        onDelete: () => _deleteEvent(duties[i]),
+                    if (data.fromCache) OfflineBanner(),
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 124),
+                        children: [
+                          for (var i = 0; i < duties.length; i++) ...[
+                            DutyTileAdmin(
+                              duty: duties[i],
+                              onEdit: () => _openForm(duties[i]),
+                              onDelete: () => _deleteEvent(duties[i]),
+                            ),
+                            SizedBox(height: 8),
+                          ],
+                        ],
                       ),
-                      SizedBox(height: 8),
-                    ],
+                    ),
                   ],
                 );
               },
@@ -128,7 +145,12 @@ class _AdminDutiesScreenState extends State<AdminDutiesScreen> {
     final saved = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => DutyFormScreen(duty: duty, floor: _floor, weekStart: _weekStart, duties: duties,),
+        builder: (_) => DutyFormScreen(
+          duty: duty,
+          floor: _floor,
+          weekStart: _weekStart,
+          duties: duties,
+        ),
         fullscreenDialog: true,
       ),
     );
@@ -137,9 +159,7 @@ class _AdminDutiesScreenState extends State<AdminDutiesScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          duty == null ? 'Dodano nowy dyżur' : 'Zapisano zmiany',
-        ),
+        content: Text(duty == null ? 'Dodano nowy dyżur' : 'Zapisano zmiany'),
       ),
     );
   }
