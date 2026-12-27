@@ -102,6 +102,8 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   Future<void> _kickOut() async {
+    if (FirebaseAuth.instance.currentUser == null) return;
+
     if (_kickedOut) return;
     _kickedOut = true;
     await FirebaseAuth.instance.signOut();
