@@ -5,7 +5,11 @@ import 'package:bursa_app/services/resident/resident_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../constants.dart';
 import '../../../services/resident/resident_exception.dart';
+import '../../../theme/admin_colors.dart';
+import '../../../theme/color_pair.dart';
+import '../../../widgets/choice_tile.dart';
 import '../../../widgets/labeled_input_field.dart';
 
 class ResidentFormScreen extends StatefulWidget {
@@ -22,8 +26,8 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
   late final TextEditingController _emailController;
   late final TextEditingController _nameController;
   late final TextEditingController _surnameController;
-  late final TextEditingController _roomController;
   late int _floor;
+  late int? _room;
   late UserRole _role;
   final _formKey = GlobalKey<FormState>();
   bool _isSaving = false;
@@ -34,11 +38,9 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
     _emailController = TextEditingController(text: widget.user?.email);
     _nameController = TextEditingController(text: widget.user?.name);
     _surnameController = TextEditingController(text: widget.user?.surname);
-    _roomController = TextEditingController(
-      text: widget.user?.roomNumber.toString(),
-    );
     _floor = widget.user?.floor ?? 3;
     _role = widget.user?.role ?? UserRole.resident;
+    _room = widget.user?.roomNumber;
   }
 
   @override
@@ -46,16 +48,19 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
     _emailController.dispose();
     _nameController.dispose();
     _surnameController.dispose();
-    _roomController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser!.uid;
+    final colorScheme = Theme.of(context).colorScheme;
+    final adminColors = Theme.of(context).extension<AdminColors>()!;
 
     return Scaffold(
-      appBar: AppBar(title: Text(_isEditing ? "Edytuj mieszkankę" : "Nowa mieszkanka")),
+      appBar: AppBar(
+        title: Text(_isEditing ? "Edytuj mieszkankę" : "Nowa mieszkanka"),
+      ),
       body: Column(
         children: [
           Expanded(
@@ -74,7 +79,7 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
                           child: TextFormField(
                             keyboardType: TextInputType.text,
                             controller: _nameController,
-                            validator: validateName,
+                            validator: requiredField("imię"),
                           ),
                         ),
                       ),
@@ -85,7 +90,7 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
                           child: TextFormField(
                             keyboardType: TextInputType.text,
                             controller: _surnameController,
-                            validator: validateSurname,
+                            validator: requiredField("nazwisko"),
                           ),
                         ),
                       ),
@@ -120,6 +125,7 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
                             onSelectionChanged: (Set<int> selection) {
                               setState(() {
                                 _floor = selection.first;
+                                _room = null;
                               });
                             },
                             showSelectedIcon: false,
@@ -131,10 +137,20 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
                         flex: 1,
                         child: LabeledInputField(
                           label: "Pokój",
-                          child: TextFormField(
-                            keyboardType: TextInputType.number,
-                            controller: _roomController,
-                            validator: validateRoom,
+                          child: DropdownButtonFormField<int>(
+                            initialValue: _room,
+                            key: ValueKey(_floor),
+                            menuMaxHeight: 320,
+                            items: [
+                              for (final room in roomsOnFloor(_floor))
+                                DropdownMenuItem(
+                                  value: room,
+                                  child: Text("$room"),
+                                ),
+                            ],
+                            onChanged: (room) => setState(() => _room = room),
+                            validator: (room) =>
+                                room == null ? "Wybierz" : null,
                           ),
                         ),
                       ),
@@ -144,19 +160,31 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
                     SizedBox(height: 16),
                     LabeledInputField(
                       label: "Rola",
-                      child: RadioGroup<UserRole>(
-                        groupValue: _role,
-                        onChanged: _onRoleChanged,
-                        child: Column(
-                          children: [
-                            for (final role in UserRole.values)
-                              RadioListTile<UserRole>(
-                                value: role,
-                                title: Text(role.label),
-                                contentPadding: EdgeInsets.zero,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: ChoiceTile(
+                              icon: Icons.person_outline_rounded,
+                              label: "Mieszkanka",
+                              selected: _role == UserRole.resident,
+                              colors: adminColors.residents,
+                              onTap: () => _onRoleChanged(UserRole.resident),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ChoiceTile(
+                              icon: Icons.admin_panel_settings_outlined,
+                              label: "Administrator",
+                              selected: _role == UserRole.admin,
+                              colors: ColorPair(
+                                background: colorScheme.primaryContainer,
+                                foreground: colorScheme.onPrimaryContainer,
                               ),
-                          ],
-                        ),
+                              onTap: () => _onRoleChanged(UserRole.admin),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -247,7 +275,6 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
     setState(() => _role = newRole);
   }
 
-
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -263,7 +290,7 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
       surname: _surnameController.text.trim(),
       email: email,
       floor: _floor,
-      roomNumber: int.parse(_roomController.text.trim()),
+      roomNumber: _room!,
       role: _role,
       notifyDuties: widget.user?.notifyDuties ?? true,
       notifyLaundry: widget.user?.notifyLaundry ?? true,
@@ -281,9 +308,8 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
       Navigator.pop(context, true);
     } on ResidentException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
