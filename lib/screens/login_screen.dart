@@ -1,10 +1,9 @@
 import 'package:bursa_app/screens/home_shell.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:bursa_app/screens/utils/validators.dart';
+import 'package:bursa_app/services/auth/auth_service.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../models/firestore_collections.dart';
+import '../services/auth/auth_exception.dart';
 
 class LoginScreen extends StatefulWidget {
   final String? message;
@@ -22,6 +21,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  final _auth = AuthService();
 
   @override
   void dispose() {
@@ -229,47 +229,15 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
+      await _auth.signIn(
+        _emailController.text.trim(),
+        _passwordController.text,
       );
-
-      final uid = FirebaseAuth.instance.currentUser!.uid;
-      final doc = await FirebaseFirestore.instance
-          .collection(FirestoreCollections.users)
-          .doc(uid)
-          .get();
-
-      if (!doc.exists) {
-        await FirebaseAuth.instance.signOut();
-        if (!mounted) return;
-        setState(() {
-          _errorMessage = "To konto nie ma dostępu do aplikacji. Skontaktuj się z administratorem.";
-        });
-      }
-
+    } on AuthException catch (e) {
       if (!mounted) return;
-    } on FirebaseAuthException catch (e) {
-      setState(() {
-        _errorMessage = switch (e.code) {
-          'invalid-credential' ||
-          'wrong-password' ||
-          'user-not-found' => 'Nieprawidłowy e-mail lub hasło',
-          'invalid-email' => 'Nieprawidłowy adres e-mail',
-          'too-many-requests' => 'Zbyt wiele prób. Spróbuj za chwilę',
-          'network-request-failed' => 'Brak połączenia z internetem',
-          _ => 'Błąd logowania (${e.code})',
-        };
-      });
-    } on FirebaseException catch (_) {
-      await FirebaseAuth.instance.signOut();
-      setState(() {
-        _errorMessage = "Błąd bazy danych. Spróbuj ponownie";
-      });
+      setState(() => _errorMessage = e.message);
     } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
 
     if (!mounted) return;

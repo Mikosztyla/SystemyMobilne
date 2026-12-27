@@ -4,10 +4,10 @@ import 'package:bursa_app/screens/profile/admin_panel_button.dart';
 import 'package:bursa_app/screens/profile/profile_header.dart';
 import 'package:bursa_app/screens/profile/settings_group.dart';
 import 'package:bursa_app/screens/profile/switch_tile.dart';
+import 'package:bursa_app/services/auth/auth_service.dart';
 import 'package:bursa_app/services/resident/resident_exception.dart';
 import 'package:bursa_app/services/resident/resident_repository.dart';
 import 'package:bursa_app/widgets/loading_view.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../widgets/error_view.dart';
@@ -25,6 +25,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final Map<String, bool> _notifications = {};
   late final Future<AppUser> _userFuture;
   final _repository = ResidentRepository();
+  final _auth = AuthService();
 
   @override
   void initState() {
@@ -149,7 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<AppUser> _loadUser() async {
-    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final uid = _auth.currentUid!;
     final user = await _repository.getUser(uid);
 
     _notifications[UserFields.notifyDuties] = user.notifyDuties;
@@ -164,7 +165,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
 
     try {
-      final uid = FirebaseAuth.instance.currentUser!.uid;
+      final uid = _auth.currentUid!;
       await _repository.updateNotification(uid, name, value);
     } on ResidentException catch (e) {
       if (!mounted) return;
@@ -177,7 +178,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _logout() async {
-    await FirebaseAuth.instance.signOut();
+    await _auth.signOut();
 
     if (!mounted) return;
 

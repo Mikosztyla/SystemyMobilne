@@ -6,9 +6,10 @@ import 'package:bursa_app/screens/laundry_screen.dart';
 import 'package:bursa_app/screens/profile/profile_screen.dart';
 import 'package:bursa_app/services/laundry/laundry_store.dart';
 import 'package:bursa_app/services/resident/resident_repository.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../services/auth/auth_service.dart';
 import 'login_screen.dart';
 
 class HomeShell extends StatefulWidget {
@@ -24,13 +25,14 @@ class _HomeShellState extends State<HomeShell> {
   StreamSubscription<bool>? _userSubscription;
   bool _kickedOut = false;
   final _repository = ResidentRepository();
+  final _auth = AuthService();
 
   @override
   void initState() {
     super.initState();
     _laundryStore.start();
 
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = _auth.currentUid;
     if (uid == null) return;
     _userSubscription = _repository
         .watchUserExists(uid)
@@ -100,11 +102,11 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   Future<void> _kickOut() async {
-    if (FirebaseAuth.instance.currentUser == null) return;
+    if (!_auth.isLoggedIn) return;
 
     if (_kickedOut) return;
     _kickedOut = true;
-    await FirebaseAuth.instance.signOut();
+    await _auth.signOut();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(

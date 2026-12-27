@@ -2,10 +2,10 @@ import 'package:bursa_app/models/app_user.dart';
 import 'package:bursa_app/screens/admin_panel/residents/confirm_email_alert.dart';
 import 'package:bursa_app/screens/utils/validators.dart';
 import 'package:bursa_app/services/resident/resident_repository.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../constants.dart';
+import '../../../services/auth/auth_service.dart';
 import '../../../services/resident/resident_exception.dart';
 import '../../../theme/admin_colors.dart';
 import '../../../theme/color_pair.dart';
@@ -31,6 +31,7 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
   late UserRole _role;
   final _formKey = GlobalKey<FormState>();
   bool _isSaving = false;
+  final _auth = AuthService();
 
   @override
   void initState() {
@@ -53,7 +54,7 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final uid = _auth.currentUid;
     final colorScheme = Theme.of(context).colorScheme;
     final adminColors = Theme.of(context).extension<AdminColors>()!;
 

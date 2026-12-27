@@ -1,22 +1,28 @@
 import 'package:bursa_app/models/app_user.dart';
 import 'package:bursa_app/widgets/admin_badge.dart';
 import 'package:bursa_app/widgets/user_avatar.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../services/auth/auth_service.dart';
 
 class ResidentTile extends StatelessWidget {
   final AppUser user;
   final VoidCallback? onDelete;
   final VoidCallback? onEdit;
 
-  const ResidentTile({super.key, required this.user, required this.onDelete, required this.onEdit});
+  const ResidentTile({
+    super.key,
+    required this.user,
+    required this.onDelete,
+    required this.onEdit,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final uid = AuthService().currentUid;
 
     return ListTile(
       tileColor: colorScheme.surfaceContainerLow,
