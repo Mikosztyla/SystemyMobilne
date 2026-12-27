@@ -1,11 +1,10 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../utils/date_utils.dart';
 
 class WeekPanel extends StatelessWidget {
-  final Function()? leftClick;
-  final Function()? rightClick;
+  final VoidCallback? leftClick;
+  final VoidCallback? rightClick;
   final DateTime startDate;
 
   const WeekPanel({
@@ -19,7 +18,7 @@ class WeekPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final endDate = endOfWeek(startDate);
+    final endDate = addDays(startDate, 6);
     final now = DateTime.now();
     return Row(
       children: [
