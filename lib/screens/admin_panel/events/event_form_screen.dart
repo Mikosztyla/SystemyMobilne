@@ -284,7 +284,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
       }
 
       if (!mounted) return;
-      Navigator.pop(context, true);
+      Navigator.pop(context, event);
     } on EventException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)

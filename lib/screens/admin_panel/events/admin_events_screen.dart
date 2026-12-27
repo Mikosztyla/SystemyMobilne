@@ -220,7 +220,7 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
   }
 
   Future<void> _openForm(Event? event) async {
-    final saved = await Navigator.push<bool>(
+    final saved = await Navigator.push<Event>(
       context,
       MaterialPageRoute(
         builder: (_) => EventFormScreen(event: event),
@@ -228,7 +228,7 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
       ),
     );
 
-    if (saved != true || !mounted) return;
+    if (saved == null || !mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -237,6 +237,15 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
         ),
       ),
     );
+
+    final isUpcoming = !saved.start.isBefore(startOfDay(DateTime.now()));
+    if (isUpcoming == _past) {
+      setState(() {
+        _past = !isUpcoming;
+        _currentLimit = pageSize;
+        _eventStream = _loadEvents();
+      });
+    }
   }
 
   Future<void> _deleteEvent(Event event) async {
