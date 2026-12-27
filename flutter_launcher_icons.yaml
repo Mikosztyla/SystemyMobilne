@@ -1,0 +1,8 @@
+flutter_launcher_icons:
+  image_path: "assets/logo-blue.png"
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  adaptive_icon_background: "#1C55C7"
+  adaptive_icon_foreground: "assets/logo-blue.png"
+  adaptive_icon_foreground_inset: 16

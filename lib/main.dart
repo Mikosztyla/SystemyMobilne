@@ -27,7 +27,7 @@ class BursaApp extends StatelessWidget {
       locale: const Locale('pl'),
       supportedLocales: const [Locale('pl')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      title: "Bursa",
+      title: "BursApp",
       theme: AppTheme.light(),
       home: isLoggedIn ? const HomeShell() : const LoginScreen(),
     );

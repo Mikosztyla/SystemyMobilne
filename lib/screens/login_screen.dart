@@ -52,25 +52,24 @@ class _LoginScreenState extends State<LoginScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         SizedBox(height: 64),
-                        Container(
-                          width: 64,
-                          height: 64,
-                          decoration: BoxDecoration(
-                            color: colorScheme.primary,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Icon(
-                            Icons.cottage_outlined,
-                            size: 36,
-                            color: colorScheme.onPrimary,
-                          ),
-                        ),
-                        SizedBox(height: 16),
-                        Text(
-                          "BursApp",
-                          style: textTheme.headlineLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                        Row(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(20),
+                              child: Image.asset(
+                                'assets/logo.png',
+                                width: 64,
+                                height: 64,
+                              ),
+                            ),
+                            SizedBox(height: 16),
+                            Text(
+                              "BursApp",
+                              style: textTheme.headlineLarge?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
                         ),
                         SizedBox(height: 10),
                         Text(
