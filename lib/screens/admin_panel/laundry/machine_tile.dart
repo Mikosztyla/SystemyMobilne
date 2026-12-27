@@ -1,8 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../models/machine.dart';
-import '../../laundry/status_chip.dart';
+import 'package:bursa_app/models/machine.dart';
+import 'package:bursa_app/screens/laundry/status_chip.dart';
 
 final priceFormat = NumberFormat.currency(
   locale: 'pl',
@@ -32,7 +32,7 @@ class MachineTile extends StatelessWidget {
       tileColor: colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       contentPadding: const EdgeInsets.only(left: 16, right: 4),
-      leading: Icon(Icons.local_laundry_service_outlined, size: 32),
+      leading: const Icon(Icons.local_laundry_service_outlined, size: 32),
       title: Text(
         machine.name,
         style: textTheme.bodyLarge?.copyWith(
@@ -74,7 +74,7 @@ class MachineTile extends StatelessWidget {
         children: [
           IconButton(
             onPressed: onEdit,
-            icon: Icon(Icons.edit_outlined),
+            icon: const Icon(Icons.edit_outlined),
             color: colorScheme.primary,
             iconSize: 24,
             tooltip: "Edytuj",
@@ -86,7 +86,7 @@ class MachineTile extends StatelessWidget {
             maintainState: true,
             child: IconButton(
               onPressed: onDelete,
-              icon: Icon(Icons.delete_forever_outlined),
+              icon: const Icon(Icons.delete_forever_outlined),
               color: colorScheme.error,
               iconSize: 24,
               tooltip: "Usuń",

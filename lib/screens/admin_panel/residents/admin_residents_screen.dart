@@ -8,14 +8,14 @@ import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:bursa_app/widgets/offline_banner.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../constants.dart';
-import '../../../models/app_user.dart';
-import '../../../models/live_list.dart';
-import '../../../services/resident/resident_exception.dart';
-import '../../../widgets/confirm_delete_dialog.dart';
-import '../../../widgets/error_view.dart';
-import '../../../widgets/info_view.dart';
-import 'floor_header.dart';
+import 'package:bursa_app/constants.dart';
+import 'package:bursa_app/models/app_user.dart';
+import 'package:bursa_app/models/live_list.dart';
+import 'package:bursa_app/services/resident/resident_exception.dart';
+import 'package:bursa_app/widgets/confirm_delete_dialog.dart';
+import 'package:bursa_app/widgets/error_view.dart';
+import 'package:bursa_app/widgets/info_view.dart';
+import 'package:bursa_app/screens/admin_panel/residents/floor_header.dart';
 
 class AdminResidentsScreen extends StatefulWidget {
   const AdminResidentsScreen({super.key});
@@ -53,7 +53,7 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
       appBar: AppBar(title: const Text("Zarządzaj mieszkankami")),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(null),
-        icon: Icon(Icons.person_add_alt_outlined, size: 28),
+        icon: const Icon(Icons.person_add_alt_outlined, size: 28),
         label: Text(
           "Dodaj osobę",
           style: textTheme.titleLarge?.copyWith(
@@ -71,7 +71,7 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
           stream: _userStream,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return LoadingView(bottomSpace: fabBottomSpace);
+              return const LoadingView(bottomSpace: fabBottomSpace);
             }
             if (snapshot.hasError) {
               return ErrorView(
@@ -92,7 +92,7 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
                 );
               }
               if (data.fromCache) {
-                return LoadingView(bottomSpace: fabBottomSpace);
+                return const LoadingView(bottomSpace: fabBottomSpace);
               }
               return const InfoView(
                 icon: Icons.group_outlined,
@@ -106,28 +106,28 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
 
             return Column(
               children: [
-                if (offline) OfflineBanner(),
+                if (offline) const OfflineBanner(),
                 Expanded(
                   child: ListView(
-                    padding: EdgeInsets.fromLTRB(16, 16, 16, 124),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 124),
                     children: [
                       for (var i = 0; i < users.length; i++) ...[
                         if (i == 0 || users[i].floor != users[i - 1].floor) ...[
-                          SizedBox(height: 4),
+                          const SizedBox(height: 4),
                           FloorHeader(
                             floor: users[i].floorLabel,
                             residentsNumber: users
                                 .where((u) => u.floor == users[i].floor)
                                 .length,
                           ),
-                          SizedBox(height: 8),
+                          const SizedBox(height: 8),
                         ],
                         ResidentTile(
                           user: users[i],
                           onDelete: () => _deleteUser(users[i]),
                           onEdit: () => _openForm(users[i]),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                       ],
                     ],
                   ),

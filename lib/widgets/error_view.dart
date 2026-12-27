@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'info_view.dart';
+import 'package:bursa_app/widgets/info_view.dart';
 
 class ErrorView extends StatelessWidget {
   final String title;

@@ -1,15 +1,15 @@
 import "package:bursa_app/models/event.dart";
 import "package:bursa_app/screens/admin_panel/events/picker_field.dart";
-import "package:bursa_app/screens/utils/date_utils.dart";
-import "package:bursa_app/screens/utils/validators.dart";
+import "package:bursa_app/utils/date_utils.dart";
+import "package:bursa_app/utils/validators.dart";
 import "package:bursa_app/theme/event_colors.dart";
 import "package:intl/intl.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../../../services/event/event_exception.dart";
-import "../../../services/event/event_repository.dart";
-import "../../../widgets/choice_tile.dart";
-import "../../../widgets/labeled_input_field.dart";
+import 'package:bursa_app/services/event/event_exception.dart';
+import 'package:bursa_app/services/event/event_repository.dart';
+import 'package:bursa_app/widgets/choice_tile.dart';
+import 'package:bursa_app/widgets/labeled_input_field.dart';
 
 class EventFormScreen extends StatefulWidget {
   final Event? event;
@@ -103,7 +103,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                       ],
                     ),
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   LabeledInputField(
                     label: "Tytuł",
                     child: TextFormField(
@@ -112,7 +112,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                       validator: requiredField("tytuł"),
                     ),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   LabeledInputField(
                     label: "Data",
                     child: PickerField(
@@ -124,7 +124,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                       onTap: _pickDate,
                     ),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -137,7 +137,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: LabeledInputField(
                           label: "Do",
@@ -192,24 +192,24 @@ class _EventFormScreenState extends State<EventFormScreen> {
           ),
           SafeArea(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 24, horizontal: 24),
+              padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 24),
               child: Column(
                 children: [
                   FilledButton(
                     onPressed: _isSaving ? null : _save,
                     child: _isSaving
-                        ? Row(
+                        ? const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const SizedBox(
+                              SizedBox(
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2.5,
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              const Text("Zapisuję"),
+                              SizedBox(width: 12),
+                              Text("Zapisuję"),
                             ],
                           )
                         : Text(

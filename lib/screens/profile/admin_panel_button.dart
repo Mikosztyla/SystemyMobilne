@@ -1,7 +1,7 @@
 import 'package:bursa_app/screens/admin_panel/admin_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'constants.dart';
+import 'package:bursa_app/screens/profile/constants.dart';
 
 class AdminPanelButton extends StatelessWidget {
   const AdminPanelButton({super.key});
@@ -18,7 +18,7 @@ class AdminPanelButton extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => AdminScreen()),
+          MaterialPageRoute(builder: (context) => const AdminScreen()),
         ),
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -37,7 +37,7 @@ class AdminPanelButton extends StatelessWidget {
                   color: colorScheme.onPrimary,
                 ),
               ),
-              SizedBox(width: 16),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,7 +58,7 @@ class AdminPanelButton extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, size: iconSize),
+              const Icon(Icons.chevron_right_rounded, size: iconSize),
             ],
           ),
         ),

@@ -42,7 +42,7 @@ class AdminNavCard extends StatelessWidget {
                 ),
                 child: Icon(icon, size: 36, color: iconColor),
               ),
-              SizedBox(width: 16),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,7 +55,7 @@ class AdminNavCard extends StatelessWidget {
                         fontSize: 18,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    const SizedBox(height: 2),
                     Text(
                       subtitle,
                       style: textTheme.bodyMedium?.copyWith(
@@ -65,7 +65,7 @@ class AdminNavCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, size: 28),
+              const Icon(Icons.chevron_right_rounded, size: 28),
             ],
           ),
         ),

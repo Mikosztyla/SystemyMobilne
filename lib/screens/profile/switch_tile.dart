@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'constants.dart';
+import 'package:bursa_app/screens/profile/constants.dart';
 
 class SwitchTile extends StatelessWidget {
   final IconData icon;

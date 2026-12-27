@@ -2,21 +2,21 @@ import 'dart:async';
 
 import 'package:bursa_app/screens/admin_panel/events/event_tile_admin.dart';
 import 'package:bursa_app/screens/events/day_header.dart';
-import 'package:bursa_app/screens/utils/date_utils.dart';
+import 'package:bursa_app/utils/date_utils.dart';
 import 'package:bursa_app/services/connectivity_service.dart';
 import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../constants.dart';
-import '../../../models/event.dart';
-import '../../../models/live_list.dart';
-import '../../../services/event/event_exception.dart';
-import '../../../services/event/event_repository.dart';
-import '../../../widgets/confirm_delete_dialog.dart';
-import '../../../widgets/error_view.dart';
-import '../../../widgets/info_view.dart';
-import '../../../widgets/offline_banner.dart';
-import 'event_form_screen.dart';
+import 'package:bursa_app/constants.dart';
+import 'package:bursa_app/models/event.dart';
+import 'package:bursa_app/models/live_list.dart';
+import 'package:bursa_app/services/event/event_exception.dart';
+import 'package:bursa_app/services/event/event_repository.dart';
+import 'package:bursa_app/widgets/confirm_delete_dialog.dart';
+import 'package:bursa_app/widgets/error_view.dart';
+import 'package:bursa_app/widgets/info_view.dart';
+import 'package:bursa_app/widgets/offline_banner.dart';
+import 'package:bursa_app/screens/admin_panel/events/event_form_screen.dart';
 
 const pageSize = 20;
 
@@ -57,7 +57,7 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
       appBar: AppBar(title: const Text("Zarządzaj wydarzeniami")),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(null),
-        icon: Icon(Icons.add_outlined, size: 28),
+        icon: const Icon(Icons.add_outlined, size: 28),
         label: Text(
           "Dodaj wydarzenie",
           style: textTheme.titleLarge?.copyWith(
@@ -72,12 +72,12 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
       body: Column(
         children: [
           Padding(
-            padding: EdgeInsetsGeometry.symmetric(vertical: 8, horizontal: 16),
+            padding: const EdgeInsetsGeometry.symmetric(vertical: 8, horizontal: 16),
             child: SegmentedButton<bool>(
               segments: [
                 ButtonSegment(
                   value: true,
-                  icon: Icon(Icons.event_available_outlined),
+                  icon: const Icon(Icons.event_available_outlined),
                   label: Text(
                     "Minione",
                     style: textTheme.titleMedium?.copyWith(
@@ -88,7 +88,7 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
                 ),
                 ButtonSegment(
                   value: false,
-                  icon: Icon(Icons.event_outlined),
+                  icon: const Icon(Icons.event_outlined),
                   label: Text(
                     "Nadchodzące",
                     style: textTheme.titleMedium?.copyWith(
@@ -119,7 +119,7 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting &&
                       !snapshot.hasData) {
-                    return LoadingView(bottomSpace: fabBottomSpace);
+                    return const LoadingView(bottomSpace: fabBottomSpace);
                   }
                   if (snapshot.hasError) {
                     return ErrorView(
@@ -140,7 +140,7 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
                       );
                     }
                     if (data.fromCache) {
-                      return LoadingView(bottomSpace: fabBottomSpace);
+                      return const LoadingView(bottomSpace: fabBottomSpace);
                     }
                     return InfoView(
                       icon: _past
@@ -160,28 +160,28 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
 
                   return Column(
                     children: [
-                      if (offline) OfflineBanner(),
+                      if (offline) const OfflineBanner(),
                       Expanded(
                         child: ListView(
-                          padding: EdgeInsets.fromLTRB(16, 16, 16, 124),
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 124),
                           children: [
                             for (var i = 0; i < events.length; i++) ...[
                               if (i == 0 ||
                                   startOfDay(events[i].start) !=
                                       startOfDay(events[i - 1].start)) ...[
-                                if (i != 0) SizedBox(height: 8),
+                                if (i != 0) const SizedBox(height: 8),
                                 DayHeader(
                                   date: events[i].start,
                                   showYear: true,
                                 ),
-                                SizedBox(height: 8),
+                                const SizedBox(height: 8),
                               ],
                               EventTileAdmin(
                                 event: events[i],
                                 onDelete: () => _deleteEvent(events[i]),
                                 onEdit: () => _openForm(events[i]),
                               ),
-                              SizedBox(height: 4),
+                              const SizedBox(height: 4),
                             ],
                             if (_past && events.length == _currentLimit)
                               Center(
@@ -193,11 +193,11 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
                                   style: TextButton.styleFrom(
                                     textStyle: const TextStyle(fontSize: 18),
                                   ),
-                                  icon: Icon(
+                                  icon: const Icon(
                                     Icons.expand_more_rounded,
                                     size: 24,
                                   ),
-                                  label: Text("Pokaż starsze"),
+                                  label: const Text("Pokaż starsze"),
                                 ),
                               ),
                           ],

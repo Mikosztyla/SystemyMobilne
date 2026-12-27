@@ -20,7 +20,7 @@ class LabeledInputField extends StatelessWidget {
           label,
           style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
-        SizedBox(height: 6),
+        const SizedBox(height: 6),
         child,
       ],
     );

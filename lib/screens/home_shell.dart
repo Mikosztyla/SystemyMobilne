@@ -9,8 +9,8 @@ import 'package:bursa_app/services/resident/resident_repository.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../services/auth/auth_service.dart';
-import 'login_screen.dart';
+import 'package:bursa_app/services/auth/auth_service.dart';
+import 'package:bursa_app/screens/login_screen.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -92,10 +92,10 @@ class _HomeShellState extends State<HomeShell> {
       body: IndexedStack(
         index: _currentPageIdx,
         children: [
-          EventScreen(),
-          DutiesScreen(),
+          const EventScreen(),
+          const DutiesScreen(),
           LaundryScreen(store: _laundryStore),
-          ProfileScreen(),
+          const ProfileScreen(),
         ],
       ),
     );

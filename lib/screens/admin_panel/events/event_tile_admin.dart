@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../models/event.dart';
-import '../../../theme/event_colors.dart';
+import 'package:bursa_app/models/event.dart';
+import 'package:bursa_app/theme/event_colors.dart';
 
 class EventTileAdmin extends StatelessWidget {
   final Event event;
@@ -68,14 +68,14 @@ class EventTileAdmin extends StatelessWidget {
         children: [
           IconButton(
             onPressed: onEdit,
-            icon: Icon(Icons.edit_outlined),
+            icon: const Icon(Icons.edit_outlined),
             color: colorScheme.primary,
             iconSize: 24,
             tooltip: "Edytuj",
           ),
           IconButton(
             onPressed: onDelete,
-            icon: Icon(Icons.delete_forever_outlined),
+            icon: const Icon(Icons.delete_forever_outlined),
             color: colorScheme.error,
             iconSize: 24,
             tooltip: "Usuń",

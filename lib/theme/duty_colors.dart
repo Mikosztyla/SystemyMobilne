@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../models/duty.dart';
-import 'color_pair.dart';
+import 'package:bursa_app/models/duty.dart';
+import 'package:bursa_app/theme/color_pair.dart';
 
 class DutyColors extends ThemeExtension<DutyColors> {
   final ColorPair kitchen;

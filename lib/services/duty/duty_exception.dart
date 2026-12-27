@@ -1,4 +1,4 @@
-import '../../models/duty.dart';
+import 'package:bursa_app/models/duty.dart';
 
 class DutyException implements Exception {
   final String message;

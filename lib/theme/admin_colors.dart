@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'color_pair.dart';
+import 'package:bursa_app/theme/color_pair.dart';
 
 class AdminColors extends ThemeExtension<AdminColors> {
   final ColorPair residents;

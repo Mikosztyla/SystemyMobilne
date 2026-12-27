@@ -1,8 +1,8 @@
-import 'package:bursa_app/screens/utils/room_utils.dart';
+import 'package:bursa_app/utils/room_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../models/duty.dart';
-import '../../../theme/duty_colors.dart';
+import 'package:bursa_app/models/duty.dart';
+import 'package:bursa_app/theme/duty_colors.dart';
 
 class DutyTileAdmin extends StatelessWidget {
   final Duty duty;
@@ -61,14 +61,14 @@ class DutyTileAdmin extends StatelessWidget {
         children: [
           IconButton(
             onPressed: onEdit,
-            icon: Icon(Icons.edit_outlined),
+            icon: const Icon(Icons.edit_outlined),
             color: colorScheme.primary,
             iconSize: 24,
             tooltip: "Edytuj",
           ),
           IconButton(
             onPressed: onDelete,
-            icon: Icon(Icons.delete_forever_outlined),
+            icon: const Icon(Icons.delete_forever_outlined),
             color: colorScheme.error,
             iconSize: 24,
             tooltip: "Usuń",

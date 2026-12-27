@@ -10,9 +10,9 @@ import 'package:bursa_app/services/resident/resident_repository.dart';
 import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../widgets/error_view.dart';
-import 'constants.dart';
-import 'info_tile.dart';
+import 'package:bursa_app/widgets/error_view.dart';
+import 'package:bursa_app/screens/profile/constants.dart';
+import 'package:bursa_app/screens/profile/info_tile.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -44,7 +44,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         future: _userFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return LoadingView();
+            return const LoadingView();
           }
           if (snapshot.hasError) {
             return ErrorView(error: snapshot.error);
@@ -55,7 +55,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             children: [
               ProfileHeader(user: user),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               SettingsGroup(
                 children: [
                   InfoTile(
@@ -70,9 +70,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ],
               ),
-              SizedBox(height: 16),
-              if (user.isAdmin) AdminPanelButton(),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
+              if (user.isAdmin) const AdminPanelButton(),
+              const SizedBox(height: 16),
               Text(
                 "POWIADOMIENIA I WYGLĄD",
                 style: textTheme.labelMedium?.copyWith(
@@ -80,7 +80,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               SettingsGroup(
                 children: [
                   SwitchTile(
@@ -124,10 +124,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   // ),
                 ],
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               OutlinedButton.icon(
                 onPressed: _logout,
-                icon: Icon(Icons.logout_outlined, size: iconSize),
+                icon: const Icon(Icons.logout_outlined, size: iconSize),
                 label: Text(
                   "Wyloguj się",
                   style: textTheme.labelLarge?.copyWith(
@@ -139,7 +139,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: colorScheme.error,
                   side: BorderSide(color: colorScheme.outlineVariant),
-                  minimumSize: Size.fromHeight(48),
+                  minimumSize: const Size.fromHeight(48),
                 ),
               ),
             ],
@@ -183,7 +183,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (!mounted) return;
 
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (context) => LoginScreen()),
+      MaterialPageRoute(builder: (context) => const LoginScreen()),
       (route) => false,
     );
   }

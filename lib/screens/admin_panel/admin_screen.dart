@@ -5,7 +5,7 @@ import 'package:bursa_app/screens/admin_panel/laundry/admin_laundry_screen.dart'
 import 'package:bursa_app/screens/admin_panel/residents/admin_residents_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../theme/admin_colors.dart';
+import 'package:bursa_app/theme/admin_colors.dart';
 
 class AdminScreen extends StatelessWidget {
 
@@ -18,7 +18,7 @@ class AdminScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text("Panel administratora")),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           AdminNavCard(
             icon: Icons.group_outlined,
@@ -28,7 +28,7 @@ class AdminScreen extends StatelessWidget {
             backgroundColor: adminColors.residents.background,
             iconColor: adminColors.residents.foreground,
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           AdminNavCard(
             icon: Icons.edit_calendar_outlined,
             title: "Wydarzenia",
@@ -37,7 +37,7 @@ class AdminScreen extends StatelessWidget {
             backgroundColor: adminColors.events.background,
             iconColor: adminColors.events.foreground,
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           AdminNavCard(
             icon: Icons.cleaning_services_outlined,
             title: "Dyżury",
@@ -46,7 +46,7 @@ class AdminScreen extends StatelessWidget {
             backgroundColor: adminColors.duties.background,
             iconColor: adminColors.duties.foreground,
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           AdminNavCard(
             icon: Icons.local_laundry_service_outlined,
             title: "Pralnia",

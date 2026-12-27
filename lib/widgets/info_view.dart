@@ -34,7 +34,7 @@ class InfoView extends StatelessWidget {
               ),
               child: Icon(icon, size: 64, color: colorScheme.primary),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             Text(
               title,
               style: textTheme.titleMedium?.copyWith(
@@ -44,7 +44,7 @@ class InfoView extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
             Text(
               message,
               style: textTheme.bodyMedium?.copyWith(

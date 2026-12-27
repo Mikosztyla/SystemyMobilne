@@ -1,13 +1,13 @@
 import 'package:bursa_app/models/machine.dart';
-import 'package:bursa_app/screens/utils/validators.dart';
+import 'package:bursa_app/utils/validators.dart';
 import 'package:bursa_app/services/laundry/laundry_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../services/laundry/laundry_exception.dart';
-import '../../../theme/color_pair.dart';
-import '../../../widgets/choice_tile.dart';
-import '../../../widgets/labeled_input_field.dart';
-import '../../laundry/machine_status_colors.dart';
+import 'package:bursa_app/services/laundry/laundry_exception.dart';
+import 'package:bursa_app/theme/color_pair.dart';
+import 'package:bursa_app/widgets/choice_tile.dart';
+import 'package:bursa_app/widgets/labeled_input_field.dart';
+import 'package:bursa_app/screens/laundry/machine_status_colors.dart';
 
 class MachineFormScreen extends StatefulWidget {
   final Machine? machine;
@@ -67,9 +67,9 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
             child: Form(
               key: _formKey,
               child: ListView(
-                padding: EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.symmetric(horizontal: 24),
                 children: [
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   LabeledInputField(
                     label: "Nazwa",
                     child: TextFormField(
@@ -78,7 +78,7 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
                       validator: requiredField("nazwę"),
                     ),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   LabeledInputField(
                     label: "Miejsce",
                     child: TextFormField(
@@ -87,7 +87,7 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
                       validator: requiredField("miejsce"),
                     ),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -101,12 +101,12 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: LabeledInputField(
                           label: "Cena za pranie",
                           child: TextFormField(
-                            keyboardType: TextInputType.numberWithOptions(
+                            keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
                             ),
                             controller: _priceController,
@@ -116,7 +116,7 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   LabeledInputField(
                     label: 'Stan',
                     child: Row(
@@ -155,24 +155,24 @@ class _MachineFormScreenState extends State<MachineFormScreen> {
           ),
           SafeArea(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 24, horizontal: 24),
+              padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 24),
               child: Column(
                 children: [
                   FilledButton(
                     onPressed: _isSaving ? null : _save,
                     child: _isSaving
-                        ? Row(
+                        ? const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const SizedBox(
+                              SizedBox(
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2.5,
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              const Text("Zapisuję"),
+                              SizedBox(width: 12),
+                              Text("Zapisuję"),
                             ],
                           )
                         : Text(

@@ -18,7 +18,7 @@ Future<bool> confirmDelete(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, false),
-          child: Text('Anuluj'),
+          child: const Text('Anuluj'),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -27,7 +27,7 @@ Future<bool> confirmDelete(
             minimumSize: const Size(64, 40),
           ),
           onPressed: () => Navigator.pop(dialogContext, true),
-          child: Text('Usuń'),
+          child: const Text('Usuń'),
         ),
       ],
     ),

@@ -1,10 +1,10 @@
 import 'package:bursa_app/screens/events/event_details/event_details.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../models/event.dart';
-import '../../theme/color_pair.dart';
-import '../../theme/event_colors.dart';
-import '../utils/date_utils.dart';
+import 'package:bursa_app/models/event.dart';
+import 'package:bursa_app/theme/color_pair.dart';
+import 'package:bursa_app/theme/event_colors.dart';
+import 'package:bursa_app/utils/date_utils.dart';
 
 class EventTile extends StatelessWidget {
   final Event event;
@@ -36,7 +36,7 @@ class EventTile extends StatelessWidget {
             MaterialPageRoute(builder: (context) => EventDetails(event: event)),
           ),
           child: Padding(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             child: Row(
               children: [
                 Container(
@@ -52,7 +52,7 @@ class EventTile extends StatelessWidget {
                     color: eventColors.foreground,
                   ),
                 ),
-                SizedBox(width: 16),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,8 +82,8 @@ class EventTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(width: 16),
-                Icon(Icons.chevron_right_rounded, size: 26),
+                const SizedBox(width: 16),
+                const Icon(Icons.chevron_right_rounded, size: 26),
               ],
             ),
           ),

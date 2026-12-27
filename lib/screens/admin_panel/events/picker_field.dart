@@ -30,10 +30,10 @@ class PickerField extends StatelessWidget {
           height: 52,
           child: Row(
             children: [
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               if (icon != null) ...[
                 Icon(icon, size: 20, color: colorScheme.primary),
-                SizedBox(width: 6),
+                const SizedBox(width: 6),
               ],
               Expanded(
                 child: Text(

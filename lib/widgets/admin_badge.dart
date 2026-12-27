@@ -23,7 +23,7 @@ class AdminBadge extends StatelessWidget{
             size: 16,
             color: colorScheme.onPrimaryContainer,
           ),
-          SizedBox(width: 4),
+          const SizedBox(width: 4),
           Text(
             "Administrator",
             style: textTheme.bodyMedium?.copyWith(

@@ -7,8 +7,8 @@ import 'package:bursa_app/services/laundry/laundry_store.dart';
 import 'package:bursa_app/screens/profile/settings_group.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../widgets/error_view.dart';
-import '../../widgets/offline_banner.dart';
+import 'package:bursa_app/widgets/error_view.dart';
+import 'package:bursa_app/widgets/offline_banner.dart';
 
 class FeesHistoryScreen extends StatelessWidget {
   final LaundryStore store;
@@ -32,7 +32,7 @@ class FeesHistoryScreen extends StatelessWidget {
 
           return Column(
             children: [
-              if (ConnectivityService.instance.isOffline) ...[OfflineBanner(), SizedBox(height: 12)],
+              if (ConnectivityService.instance.isOffline) ...[const OfflineBanner(), const SizedBox(height: 12)],
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),

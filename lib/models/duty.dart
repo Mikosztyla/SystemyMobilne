@@ -1,8 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../screens/utils/date_utils.dart';
+import 'package:bursa_app/utils/date_utils.dart';
 
 class Duty {
   final String id;

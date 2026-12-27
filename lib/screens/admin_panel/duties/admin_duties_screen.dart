@@ -1,20 +1,20 @@
 import 'package:bursa_app/screens/admin_panel/duties/duty_tile_admin.dart';
 import 'package:bursa_app/screens/events/week_panel.dart';
-import 'package:bursa_app/screens/utils/date_utils.dart';
+import 'package:bursa_app/utils/date_utils.dart';
 import 'package:bursa_app/services/connectivity_service.dart';
 import 'package:bursa_app/services/duty/duty_repository.dart';
 import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../constants.dart';
-import '../../../models/duty.dart';
-import '../../../models/live_list.dart';
-import '../../../services/duty/duty_exception.dart';
-import '../../../widgets/confirm_delete_dialog.dart';
-import '../../../widgets/error_view.dart';
-import '../../../widgets/info_view.dart';
-import '../../../widgets/offline_banner.dart';
-import 'duty_form_screen.dart';
+import 'package:bursa_app/constants.dart';
+import 'package:bursa_app/models/duty.dart';
+import 'package:bursa_app/models/live_list.dart';
+import 'package:bursa_app/services/duty/duty_exception.dart';
+import 'package:bursa_app/widgets/confirm_delete_dialog.dart';
+import 'package:bursa_app/widgets/error_view.dart';
+import 'package:bursa_app/widgets/info_view.dart';
+import 'package:bursa_app/widgets/offline_banner.dart';
+import 'package:bursa_app/screens/admin_panel/duties/duty_form_screen.dart';
 
 class AdminDutiesScreen extends StatefulWidget {
   const AdminDutiesScreen({super.key});
@@ -42,7 +42,7 @@ class _AdminDutiesScreenState extends State<AdminDutiesScreen> {
       appBar: AppBar(title: const Text("Zarządzaj dyżurami")),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(null),
-        icon: Icon(Icons.add_outlined, size: 28),
+        icon: const Icon(Icons.add_outlined, size: 28),
         label: Text(
           "Dodaj dyżur",
           style: textTheme.titleLarge?.copyWith(
@@ -57,14 +57,14 @@ class _AdminDutiesScreenState extends State<AdminDutiesScreen> {
 
       body: Column(
         children: [
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           WeekPanel(
             leftClick: () => _reload(-7, _floor),
             rightClick: () => _reload(7, _floor),
             startDate: _weekStart,
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: SegmentedButton<int>(
               segments: const [
                 ButtonSegment(value: 1, label: Text("I piętro")),
@@ -87,7 +87,7 @@ class _AdminDutiesScreenState extends State<AdminDutiesScreen> {
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting &&
                       !snapshot.hasData) {
-                    return LoadingView(bottomSpace: fabBottomSpace);
+                    return const LoadingView(bottomSpace: fabBottomSpace);
                   }
                   if (snapshot.hasError) {
                     return ErrorView(
@@ -109,9 +109,9 @@ class _AdminDutiesScreenState extends State<AdminDutiesScreen> {
                       );
                     }
                     if (data.fromCache) {
-                      return LoadingView(bottomSpace: fabBottomSpace);
+                      return const LoadingView(bottomSpace: fabBottomSpace);
                     }
-                    return InfoView(
+                    return const InfoView(
                       icon: Icons.assignment_ind_outlined,
                       title: 'Brak dyżurów w tym tygodniu',
                       message: 'Przydziel dyżury, aby mieszkanki zobaczyły swój grafik.',
@@ -121,7 +121,7 @@ class _AdminDutiesScreenState extends State<AdminDutiesScreen> {
 
                   return Column(
                     children: [
-                      if (offline) OfflineBanner(),
+                      if (offline) const OfflineBanner(),
                       Expanded(
                         child: ListView(
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 124),
@@ -132,7 +132,7 @@ class _AdminDutiesScreenState extends State<AdminDutiesScreen> {
                                 onEdit: () => _openForm(duties[i]),
                                 onDelete: () => _deleteEvent(duties[i]),
                               ),
-                              SizedBox(height: 8),
+                              const SizedBox(height: 8),
                             ],
                           ],
                         ),

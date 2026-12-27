@@ -6,10 +6,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
-import '../../firebase_options.dart';
-import '../../models/app_user.dart';
-import '../../models/firestore_collections.dart';
-import '../../models/live_list.dart';
+import 'package:bursa_app/firebase_options.dart';
+import 'package:bursa_app/models/app_user.dart';
+import 'package:bursa_app/models/firestore_collections.dart';
+import 'package:bursa_app/models/live_list.dart';
 
 class ResidentRepository {
   final FirebaseFirestore _db;

@@ -3,9 +3,9 @@ import 'package:bursa_app/models/live_list.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
-import '../../models/duty.dart';
-import '../../screens/utils/date_utils.dart';
-import 'duty_exception.dart';
+import 'package:bursa_app/models/duty.dart';
+import 'package:bursa_app/utils/date_utils.dart';
+import 'package:bursa_app/services/duty/duty_exception.dart';
 
 class DutyRepository {
   final FirebaseFirestore _db;

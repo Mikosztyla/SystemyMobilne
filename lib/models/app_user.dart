@@ -1,4 +1,4 @@
-import '../screens/utils/room_utils.dart';
+import 'package:bursa_app/utils/room_utils.dart';
 
 class AppUser {
   final String name;

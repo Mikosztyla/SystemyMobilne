@@ -1,9 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
-import '../resident/resident_exception.dart';
-import '../resident/resident_repository.dart';
-import 'auth_exception.dart';
+import 'package:bursa_app/services/resident/resident_exception.dart';
+import 'package:bursa_app/services/resident/resident_repository.dart';
+import 'package:bursa_app/services/auth/auth_exception.dart';
 
 class AuthService {
   final FirebaseAuth _auth;

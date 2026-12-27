@@ -49,7 +49,7 @@ class ConfirmEmailDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: Text("Popraw"),
+          child: const Text("Popraw"),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -58,7 +58,7 @@ class ConfirmEmailDialog extends StatelessWidget {
             minimumSize: const Size(64, 40),
           ),
           onPressed: () => Navigator.pop(context, true),
-          child: Text("Wyślij"),
+          child: const Text("Wyślij"),
         ),
       ],
     );

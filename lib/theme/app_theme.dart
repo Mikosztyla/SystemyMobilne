@@ -4,19 +4,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:bursa_app/theme/status_colors.dart';
 
-import 'event_colors.dart';
+import 'package:bursa_app/theme/event_colors.dart';
 
 class AppTheme {
   static ThemeData light() {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: Color(0xFF5B4B8A),
+      seedColor: const Color(0xFF5B4B8A),
       brightness: Brightness.light,
-      surface: Color(0xFFFCF8F3),
-      primaryContainer: Color(0xFFE7DEFF),
-      secondaryContainer: Color(0xFFEFE6DA),
-      onSecondaryContainer: Color(0xFF3A2F22),
-      surfaceContainer: Color(0xFFF2ECE5),
-      surfaceContainerLow: Color(0xFFF7F2EC),
+      surface: const Color(0xFFFCF8F3),
+      primaryContainer: const Color(0xFFE7DEFF),
+      secondaryContainer: const Color(0xFFEFE6DA),
+      onSecondaryContainer: const Color(0xFF3A2F22),
+      surfaceContainer: const Color(0xFFF2ECE5),
+      surfaceContainerLow: const Color(0xFFF7F2EC),
     );
 
     final base = ThemeData(

@@ -6,15 +6,15 @@ import 'package:bursa_app/services/laundry/laundry_repository.dart';
 import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../constants.dart';
-import '../../../models/live_list.dart';
-import '../../../models/machine.dart';
-import '../../../services/laundry/laundry_exception.dart';
-import '../../../widgets/confirm_delete_dialog.dart';
-import '../../../widgets/error_view.dart';
-import '../../../widgets/info_view.dart';
-import '../../../widgets/offline_banner.dart';
-import 'machine_form_screen.dart';
+import 'package:bursa_app/constants.dart';
+import 'package:bursa_app/models/live_list.dart';
+import 'package:bursa_app/models/machine.dart';
+import 'package:bursa_app/services/laundry/laundry_exception.dart';
+import 'package:bursa_app/widgets/confirm_delete_dialog.dart';
+import 'package:bursa_app/widgets/error_view.dart';
+import 'package:bursa_app/widgets/info_view.dart';
+import 'package:bursa_app/widgets/offline_banner.dart';
+import 'package:bursa_app/screens/admin_panel/laundry/machine_form_screen.dart';
 
 class AdminLaundryScreen extends StatefulWidget {
   const AdminLaundryScreen({super.key});
@@ -52,7 +52,7 @@ class _AdminLaundryScreenState extends State<AdminLaundryScreen> {
       appBar: AppBar(title: const Text("Zarządzaj pralnią")),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(null),
-        icon: Icon(Icons.add_outlined, size: 28),
+        icon: const Icon(Icons.add_outlined, size: 28),
         label: Text(
           "Dodaj urządzenie",
           style: textTheme.titleLarge?.copyWith(
@@ -70,7 +70,7 @@ class _AdminLaundryScreenState extends State<AdminLaundryScreen> {
           stream: _machineStream,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return LoadingView(bottomSpace: fabBottomSpace);
+              return const LoadingView(bottomSpace: fabBottomSpace);
             }
             if (snapshot.hasError) {
               return ErrorView(
@@ -91,9 +91,9 @@ class _AdminLaundryScreenState extends State<AdminLaundryScreen> {
                 );
               }
               if (data.fromCache) {
-                return LoadingView(bottomSpace: fabBottomSpace);
+                return const LoadingView(bottomSpace: fabBottomSpace);
               }
-              return InfoView(
+              return const InfoView(
                 icon: Icons.local_laundry_service_outlined,
                 title: 'Brak urządzeń',
                 message: 'Nie dodano jeszcze żadnego urządzenia.',
@@ -105,10 +105,10 @@ class _AdminLaundryScreenState extends State<AdminLaundryScreen> {
 
             return Column(
               children: [
-                if (offline) OfflineBanner(),
+                if (offline) const OfflineBanner(),
                 Expanded(
                   child: ListView(
-                    padding: EdgeInsets.fromLTRB(16, 16, 16, 124),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 124),
                     children: [
                       for (var machine in machines) ...[
                         MachineTile(
@@ -116,7 +116,7 @@ class _AdminLaundryScreenState extends State<AdminLaundryScreen> {
                           onDelete: () => _deleteMachine(machine),
                           onEdit: () => _openForm(machine),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                       ],
                     ],
                   ),

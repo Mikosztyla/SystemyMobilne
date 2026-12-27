@@ -1,16 +1,16 @@
 import 'package:bursa_app/models/app_user.dart';
 import 'package:bursa_app/screens/admin_panel/residents/confirm_email_alert.dart';
-import 'package:bursa_app/screens/utils/validators.dart';
+import 'package:bursa_app/utils/validators.dart';
 import 'package:bursa_app/services/resident/resident_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../constants.dart';
-import '../../../services/auth/auth_service.dart';
-import '../../../services/resident/resident_exception.dart';
-import '../../../theme/admin_colors.dart';
-import '../../../theme/color_pair.dart';
-import '../../../widgets/choice_tile.dart';
-import '../../../widgets/labeled_input_field.dart';
+import 'package:bursa_app/constants.dart';
+import 'package:bursa_app/services/auth/auth_service.dart';
+import 'package:bursa_app/services/resident/resident_exception.dart';
+import 'package:bursa_app/theme/admin_colors.dart';
+import 'package:bursa_app/theme/color_pair.dart';
+import 'package:bursa_app/widgets/choice_tile.dart';
+import 'package:bursa_app/widgets/labeled_input_field.dart';
 
 class ResidentFormScreen extends StatefulWidget {
   final AppUser? user;
@@ -70,7 +70,7 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 children: [
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -84,7 +84,7 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: LabeledInputField(
                           label: "Nazwisko",
@@ -97,7 +97,7 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   LabeledInputField(
                     label: "E-mail",
                     child: TextFormField(
@@ -107,7 +107,7 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
                       enabled: !_isEditing,
                     ),
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -133,7 +133,7 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Expanded(
                         flex: 1,
                         child: LabeledInputField(
@@ -158,7 +158,7 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
                     ],
                   ),
                   if (uid != widget.user?.id) ...[
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     LabeledInputField(
                       label: "Rola",
                       child: Row(
@@ -195,33 +195,33 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
           ),
           SafeArea(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 24, horizontal: 24),
+              padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 24),
               child: Column(
                 children: [
                   if (!_isEditing) ...[
-                    SizedBox(height: 16),
-                    Text(
+                    const SizedBox(height: 16),
+                    const Text(
                       "Na podany e-mail zostanie wysłane zaproszenie z linkiem do ustawienia hasła.",
                       textAlign: TextAlign.center,
                     ),
                   ],
 
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   FilledButton(
                     onPressed: _isSaving ? null : _save,
                     child: _isSaving
-                        ? Row(
+                        ? const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const SizedBox(
+                              SizedBox(
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2.5,
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              const Text("Zapisuję"),
+                              SizedBox(width: 12),
+                              Text("Zapisuję"),
                             ],
                           )
                         : Text(
@@ -255,7 +255,7 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text("Anuluj"),
+              child: const Text("Anuluj"),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -264,7 +264,7 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
                 minimumSize: const Size(64, 40),
               ),
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text("Nadaj uprawnienia"),
+              child: const Text("Nadaj uprawnienia"),
             ),
           ],
         ),

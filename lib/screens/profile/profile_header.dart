@@ -10,13 +10,12 @@ class ProfileHeader extends StatelessWidget{
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Row(
       children: [
         UserAvatar(initials: user.initials, size: 36),
-        SizedBox(width: 16),
+        const SizedBox(width: 16),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,8 +28,8 @@ class ProfileHeader extends StatelessWidget{
                 ),
               ),
               if (user.isAdmin) ...[
-                SizedBox(height: 4),
-                AdminBadge(),
+                const SizedBox(height: 4),
+                const AdminBadge(),
               ],
             ],
           ),

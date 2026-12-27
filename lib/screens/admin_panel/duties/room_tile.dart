@@ -6,6 +6,7 @@ class RoomTile extends StatelessWidget {
   final VoidCallback onTap;
 
   const RoomTile({
+    super.key,
     required this.room,
     required this.selected,
     required this.onTap,

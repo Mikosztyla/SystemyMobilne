@@ -1,20 +1,20 @@
 import "package:bursa_app/constants.dart";
 import "package:bursa_app/models/duty.dart";
 import "package:bursa_app/screens/admin_panel/duties/room_tile.dart";
-import "package:bursa_app/screens/utils/room_utils.dart";
+import "package:bursa_app/utils/room_utils.dart";
 import "package:bursa_app/theme/duty_colors.dart";
 import "package:material_ui/material_ui.dart";
 
-import "../../../services/duty/duty_exception.dart";
-import "../../../services/duty/duty_repository.dart";
-import "../../../widgets/labeled_input_field.dart";
-import "duty_context_header.dart";
+import 'package:bursa_app/services/duty/duty_exception.dart';
+import 'package:bursa_app/services/duty/duty_repository.dart';
+import 'package:bursa_app/widgets/labeled_input_field.dart';
+import 'package:bursa_app/screens/admin_panel/duties/duty_context_header.dart';
 
 class DutyFormScreen extends StatefulWidget {
   final Duty? duty;
   final int floor;
   final DateTime weekStart;
-  final duties;
+  final List<Duty> duties;
 
   const DutyFormScreen({
     super.key,
@@ -34,7 +34,7 @@ class _DutyFormScreenState extends State<DutyFormScreen> {
   late DutyType? _type = widget.duty?.type;
   late final DateTime _start = widget.weekStart;
   late final int _floor = widget.floor;
-  late List<int> _roomsAssigned = widget.duty?.roomNumbers ?? [];
+  late final List<int> _roomsAssigned = widget.duty?.roomNumbers ?? [];
   late final List<int> _rooms = roomsOnFloor(_floor);
   late final Map<DutyType, Duty> _taken = {
     for (final Duty d in widget.duties)
@@ -89,7 +89,7 @@ class _DutyFormScreenState extends State<DutyFormScreen> {
               ],
             ),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           LabeledInputField(
             label: 'Pokoje',
             child: GridView(
@@ -121,7 +121,7 @@ class _DutyFormScreenState extends State<DutyFormScreen> {
 
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 24, horizontal: 24),
+          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -151,16 +151,16 @@ class _DutyFormScreenState extends State<DutyFormScreen> {
               FilledButton(
                 onPressed: _isSaving ? null : _save,
                 child: _isSaving
-                    ? Row(
+                    ? const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const SizedBox(
+                          SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2.5),
                           ),
-                          const SizedBox(width: 12),
-                          const Text("Zapisuję"),
+                          SizedBox(width: 12),
+                          Text("Zapisuję"),
                         ],
                       )
                     : Text(_isEditing ? "Zapisz zmiany" : "Dodaj dyżur"),

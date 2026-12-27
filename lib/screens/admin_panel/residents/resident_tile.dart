@@ -3,7 +3,7 @@ import 'package:bursa_app/widgets/admin_badge.dart';
 import 'package:bursa_app/widgets/user_avatar.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../services/auth/auth_service.dart';
+import 'package:bursa_app/services/auth/auth_service.dart';
 
 class ResidentTile extends StatelessWidget {
   final AppUser user;
@@ -55,7 +55,7 @@ class ResidentTile extends StatelessWidget {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          if (user.isAdmin) AdminBadge(),
+          if (user.isAdmin) const AdminBadge(),
         ],
       ),
       trailing: Row(
@@ -63,7 +63,7 @@ class ResidentTile extends StatelessWidget {
         children: [
           IconButton(
             onPressed: onEdit,
-            icon: Icon(Icons.edit_outlined),
+            icon: const Icon(Icons.edit_outlined),
             color: colorScheme.primary,
             iconSize: 24,
             tooltip: "Edytuj",
@@ -75,7 +75,7 @@ class ResidentTile extends StatelessWidget {
             maintainState: true,
             child: IconButton(
               onPressed: onDelete,
-              icon: Icon(Icons.person_remove_alt_1_outlined),
+              icon: const Icon(Icons.person_remove_alt_1_outlined),
               color: colorScheme.error,
               iconSize: 24,
               tooltip: "Usuń",

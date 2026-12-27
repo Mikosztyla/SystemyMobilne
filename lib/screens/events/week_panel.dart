@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../utils/date_utils.dart';
+import 'package:bursa_app/utils/date_utils.dart';
 
 class WeekPanel extends StatelessWidget {
   final VoidCallback? leftClick;
@@ -24,7 +24,7 @@ class WeekPanel extends StatelessWidget {
       children: [
         IconButton(
           onPressed: leftClick,
-          icon: Icon(Icons.chevron_left_rounded),
+          icon: const Icon(Icons.chevron_left_rounded),
           iconSize: 26,
         ),
         Expanded(
@@ -54,7 +54,7 @@ class WeekPanel extends StatelessWidget {
 
         IconButton(
           onPressed: rightClick,
-          icon: Icon(Icons.chevron_right_rounded),
+          icon: const Icon(Icons.chevron_right_rounded),
           iconSize: 26,
         ),
       ],

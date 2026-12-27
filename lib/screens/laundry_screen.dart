@@ -10,11 +10,11 @@ import 'package:bursa_app/screens/laundry/sheets/my_wash_sheet.dart';
 import 'package:bursa_app/services/laundry/laundry_store.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../services/connectivity_service.dart';
-import '../widgets/error_view.dart';
-import '../widgets/info_view.dart';
-import '../widgets/loading_view.dart';
-import '../widgets/offline_banner.dart';
+import 'package:bursa_app/services/connectivity_service.dart';
+import 'package:bursa_app/widgets/error_view.dart';
+import 'package:bursa_app/widgets/info_view.dart';
+import 'package:bursa_app/widgets/loading_view.dart';
+import 'package:bursa_app/widgets/offline_banner.dart';
 
 class LaundryScreen extends StatelessWidget {
   final LaundryStore store;
@@ -41,8 +41,8 @@ class LaundryScreen extends StatelessWidget {
                 message: 'Połącz się z internetem, żeby zobaczyć urządzenia.',
               );
             }
-            if (store.isFromCache) return LoadingView();
-            return InfoView(
+            if (store.isFromCache) return const LoadingView();
+            return const InfoView(
               icon: Icons.local_laundry_service_outlined,
               title: 'Brak urządzeń',
               message: 'Nie dodano jeszcze żadnego urządzenia.',
@@ -52,7 +52,7 @@ class LaundryScreen extends StatelessWidget {
           return Column(
             children: [
               if (ConnectivityService.instance.isOffline) ...[
-                OfflineBanner(),
+                const OfflineBanner(),
                 const SizedBox(height: 12),
               ],
               Expanded(

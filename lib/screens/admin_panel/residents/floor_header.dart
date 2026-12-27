@@ -1,4 +1,4 @@
-import 'package:bursa_app/screens/utils/polish_language_utils.dart';
+import 'package:bursa_app/utils/polish_language_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FloorHeader extends StatelessWidget {

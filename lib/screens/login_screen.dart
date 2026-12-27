@@ -1,9 +1,9 @@
 import 'package:bursa_app/screens/home_shell.dart';
-import 'package:bursa_app/screens/utils/validators.dart';
+import 'package:bursa_app/utils/validators.dart';
 import 'package:bursa_app/services/auth/auth_service.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../services/auth/auth_exception.dart';
+import 'package:bursa_app/services/auth/auth_exception.dart';
 
 class LoginScreen extends StatefulWidget {
   final String? message;
@@ -49,7 +49,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(height: 64),
+                        const SizedBox(height: 64),
                         Row(
                           children: [
                             ClipRRect(
@@ -60,7 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 height: 64,
                               ),
                             ),
-                            SizedBox(height: 16),
+                            const SizedBox(height: 16),
                             Text(
                               "BursApp",
                               style: textTheme.headlineLarge?.copyWith(
@@ -69,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ],
                         ),
-                        SizedBox(height: 10),
+                        const SizedBox(height: 10),
                         Text(
                           '„Dom się buduje mądrością, a\u00A0roztropnością umacnia”',
                           style: textTheme.titleLarge?.copyWith(
@@ -91,7 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             color: colorScheme.onSurfaceVariant,
                           ),
                         ),
-                        SizedBox(height: 12),
+                        const SizedBox(height: 12),
                         if (_errorMessage != null) ...[
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -110,7 +110,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   size: 20,
                                   color: colorScheme.onErrorContainer,
                                 ),
-                                SizedBox(width: 12),
+                                const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
                                     _errorMessage!,
@@ -122,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ],
                             ),
                           ),
-                          SizedBox(height: 32),
+                          const SizedBox(height: 32),
                         ],
 
                         TextFormField(
@@ -135,7 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             prefixIcon: Icon(Icons.email_outlined),
                           ),
                         ),
-                        SizedBox(height: 16),
+                        const SizedBox(height: 16),
                         TextFormField(
                           keyboardType: TextInputType.visiblePassword,
                           controller: _passwordController,
@@ -144,7 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           obscureText: _hidePassword,
                           decoration: InputDecoration(
                             labelText: "Hasło",
-                            prefixIcon: Icon(Icons.lock_outline_rounded),
+                            prefixIcon: const Icon(Icons.lock_outline_rounded),
                             suffixIcon: IconButton(
                               icon: Icon(
                                 _hidePassword
@@ -159,22 +159,22 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ),
-                        SizedBox(height: 32),
+                        const SizedBox(height: 32),
                         FilledButton(
                           onPressed: _isLoading ? null : _login,
                           child: _isLoading
-                              ? Row(
+                              ? const Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const SizedBox(
+                                    SizedBox(
                                       width: 20,
                                       height: 20,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2.5,
                                       ),
                                     ),
-                                    const SizedBox(width: 12),
-                                    const Text("Logowanie"),
+                                    SizedBox(width: 12),
+                                    Text("Logowanie"),
                                   ],
                                 )
                               : const Text("Zaloguj się"),
@@ -209,7 +209,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-                if (!keyboardOpen) SizedBox(height: 16),
+                if (!keyboardOpen) const SizedBox(height: 16),
               ],
             ],
           ),
@@ -246,7 +246,7 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (context) {
-            return HomeShell();
+            return const HomeShell();
           },
         ),
       );

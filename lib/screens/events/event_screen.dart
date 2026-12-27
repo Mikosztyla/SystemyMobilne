@@ -7,13 +7,13 @@ import 'package:bursa_app/widgets/error_view.dart';
 import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../models/event.dart';
-import '../../models/live_list.dart';
-import '../../widgets/info_view.dart';
-import '../../widgets/offline_banner.dart';
-import '../utils/date_utils.dart';
-import 'day_header.dart';
-import 'event_tile.dart';
+import 'package:bursa_app/models/event.dart';
+import 'package:bursa_app/models/live_list.dart';
+import 'package:bursa_app/widgets/info_view.dart';
+import 'package:bursa_app/widgets/offline_banner.dart';
+import 'package:bursa_app/utils/date_utils.dart';
+import 'package:bursa_app/screens/events/day_header.dart';
+import 'package:bursa_app/screens/events/event_tile.dart';
 
 class EventScreen extends StatefulWidget {
   const EventScreen({super.key});
@@ -51,7 +51,7 @@ class _EventScreenState extends State<EventScreen> {
       appBar: AppBar(title: const Text("Wydarzenia")),
       body: Column(
         children: [
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           WeekPanel(
             leftClick: () => _changeWeek(-7),
             rightClick: () => _changeWeek(7),
@@ -64,7 +64,7 @@ class _EventScreenState extends State<EventScreen> {
                 stream: _eventsStream,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return LoadingView();
+                    return const LoadingView();
                   }
                   if (snapshot.hasError) {
                     return ErrorView(error: snapshot.error);
@@ -80,8 +80,8 @@ class _EventScreenState extends State<EventScreen> {
                         message: "Połącz się z internetem, żeby zobaczyć wydarzenia.",
                       );
                     }
-                    if (data.fromCache) return LoadingView();
-                    return InfoView(
+                    if (data.fromCache) return const LoadingView();
+                    return const InfoView(
                       icon: Icons.event_available_outlined,
                       title: 'Spokojny tydzień',
                       message: 'W tym tygodniu nic się nie dzieje. Gdy coś zostanie zaplanowane, zobaczysz to tutaj.',
@@ -106,10 +106,10 @@ class _EventScreenState extends State<EventScreen> {
 
                   return Column(
                     children: [
-                      if (offline) OfflineBanner(),
+                      if (offline) const OfflineBanner(),
                       Expanded(
                         child: ListView(
-                          padding: EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(16),
                           children: [
                             for (var i = 0; i < 7; i++)
                               if (events[i].isNotEmpty) ...[
@@ -117,10 +117,10 @@ class _EventScreenState extends State<EventScreen> {
                                   key: i == scrollTarget ? _todayKey : null,
                                   date: addDays(_weekStart, i),
                                 ),
-                                SizedBox(height: 8),
+                                const SizedBox(height: 8),
                                 for (final e in events[i]) ...[
                                   EventTile(event: e),
-                                  SizedBox(height: 12),
+                                  const SizedBox(height: 12),
                                 ],
                               ],
                           ],

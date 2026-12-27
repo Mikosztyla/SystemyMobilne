@@ -16,7 +16,7 @@ class SettingsGroup extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i != 0) Divider(height: 1),
+            if (i != 0) const Divider(height: 1),
             children[i],
           ],
         ],

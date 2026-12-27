@@ -9,7 +9,7 @@ import 'package:bursa_app/services/laundry/laundry_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
-import '../../models/live_list.dart';
+import 'package:bursa_app/models/live_list.dart';
 
 class LaundryStore extends ChangeNotifier {
   static const _clockInterval = Duration(seconds: 30);

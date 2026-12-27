@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../utils/date_utils.dart';
+import 'package:bursa_app/utils/date_utils.dart';
 
 class DayHeader extends StatelessWidget {
   final DateTime date;
