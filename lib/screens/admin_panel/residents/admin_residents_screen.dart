@@ -1,18 +1,17 @@
+import 'dart:async';
+
 import 'package:bursa_app/screens/admin_panel/residents/resident_form_screen.dart';
 import 'package:bursa_app/screens/admin_panel/residents/resident_tile.dart';
 import 'package:bursa_app/services/connectivity_service.dart';
+import 'package:bursa_app/services/resident/resident_repository.dart';
 import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:bursa_app/widgets/offline_banner.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'dart:async';
 
 import '../../../constants.dart';
 import '../../../models/app_user.dart';
-import '../../../models/firestore_collections.dart';
 import '../../../models/live_list.dart';
+import '../../../services/resident/resident_exception.dart';
 import '../../../widgets/error_view.dart';
 import '../../../widgets/info_view.dart';
 import 'floor_header.dart';
@@ -27,6 +26,7 @@ class AdminResidentsScreen extends StatefulWidget {
 class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
   late Stream<LiveList<AppUser>> _userStream;
   late final Timer _refreshTimer;
+  final _repository = ResidentRepository();
 
   @override
   void initState() {
@@ -34,7 +34,7 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
     _refreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       setState(() {});
     });
-    _userStream = _loadUsers();
+    _userStream = _repository.watchResidents();
   }
 
   @override
@@ -102,7 +102,6 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
             }
 
             final users = data.items;
-            _sortUsers(users);
 
             return Column(
               children: [
@@ -138,38 +137,6 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
         ),
       ),
     );
-  }
-
-  Stream<LiveList<AppUser>> _loadUsers() {
-    return FirebaseFirestore.instance
-        .collection(FirestoreCollections.users)
-        .snapshots(includeMetadataChanges: true)
-        .map((snapshot) {
-          final users = <AppUser>[];
-          for (final doc in snapshot.docs) {
-            try {
-              users.add(AppUser.fromMap(doc.data(), doc.id));
-            } catch (e) {
-              debugPrint("Pominięto mieszkankę ${doc.id} - złe dane $e");
-            }
-          }
-          return (items: users, fromCache: snapshot.metadata.isFromCache);
-        });
-  }
-
-  void _sortUsers(List<AppUser> users) {
-    users.sort((a, b) {
-      final byFloor = a.floor.compareTo(b.floor);
-      if (byFloor != 0) return byFloor;
-
-      final byRoom = a.roomNumber.compareTo(b.roomNumber);
-      if (byRoom != 0) return byRoom;
-
-      final bySurname = a.surname.compareTo(b.surname);
-      if (bySurname != 0) return bySurname;
-
-      return a.name.compareTo(b.name);
-    });
   }
 
   Future<void> _openForm(AppUser? user) async {
@@ -230,12 +197,9 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
 
     String? errorMessage;
     try {
-      await FirebaseFirestore.instance
-          .collection(FirestoreCollections.users)
-          .doc(user.id)
-          .delete();
-    } on FirebaseException catch (_) {
-      errorMessage = "Nie udało się usunąć osoby. Spróbuj ponownie.";
+      await _repository.deleteResident(user);
+    } on ResidentException catch (e) {
+      errorMessage = e.message;
     }
 
     if (!mounted) return;

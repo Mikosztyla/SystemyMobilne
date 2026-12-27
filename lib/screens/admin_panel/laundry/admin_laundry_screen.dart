@@ -187,9 +187,7 @@ class _AdminLaundryScreenState extends State<AdminLaundryScreen> {
     String? errorMessage;
     try {
       await _repository.deleteMachine(machine);
-      if (!mounted) return;
     } on LaundryException catch (e) {
-      if (!mounted) return;
       errorMessage = e.message;
     }
 

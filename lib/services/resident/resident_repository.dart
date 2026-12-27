@@ -4,12 +4,22 @@ import 'package:bursa_app/services/resident/resident_exception.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../firebase_options.dart';
 import '../../models/app_user.dart';
 import '../../models/firestore_collections.dart';
+import '../../models/live_list.dart';
 
 class ResidentRepository {
+  final FirebaseFirestore _db;
+
+  ResidentRepository({FirebaseFirestore? firestore})
+    : _db = firestore ?? FirebaseFirestore.instance;
+
+  CollectionReference<Map<String, dynamic>> get _users =>
+      _db.collection(FirestoreCollections.users);
+
   Future<FirebaseAuth> _secondaryAuth() async {
     const name = 'secondary';
     final existing = Firebase.apps.where((app) => app.name == name);
@@ -38,10 +48,7 @@ class ResidentRepository {
       );
 
       try {
-        await FirebaseFirestore.instance
-            .collection(FirestoreCollections.users)
-            .doc(credential.user!.uid)
-            .set(user.toMap());
+        await _users.doc(credential.user!.uid).set(user.toMap());
       } catch (_) {
         await credential.user!.delete();
         rethrow;
@@ -67,19 +74,81 @@ class ResidentRepository {
 
   Future<void> updateResident(AppUser user) async {
     try {
-      await FirebaseFirestore.instance
-          .collection(FirestoreCollections.users)
-          .doc(user.id)
-          .update({
-            UserFields.name: user.name,
-            UserFields.surname: user.surname,
-            UserFields.floor: user.floor,
-            UserFields.roomNumber: user.roomNumber,
-            UserFields.role: user.role.name,
-          });
+      await _users.doc(user.id).update({
+        UserFields.name: user.name,
+        UserFields.surname: user.surname,
+        UserFields.floor: user.floor,
+        UserFields.roomNumber: user.roomNumber,
+        UserFields.role: user.role.name,
+      });
     } on FirebaseException catch (e) {
+      debugPrint('updateResident: $e');
       throw const ResidentException(
         'Nie udało się zapisać zmian. Spróbuj ponownie',
+      );
+    }
+  }
+
+  Future<AppUser> getUser(String uid) async {
+    final doc = await _users.doc(uid).get();
+    final data = doc.data();
+
+    if (data == null) {
+      throw const ResidentException("Nie znaleziono danych użytkownika.");
+    }
+    return AppUser.fromMap(data, uid);
+  }
+
+  Stream<bool> watchUserExists(String uid) {
+    return _users.doc(uid).snapshots().map((doc) => doc.exists);
+  }
+
+  Future<void> updateNotification(String uid, String field, bool value) async {
+    try {
+      await _users.doc(uid).update({field: value});
+    } catch (e) {
+      debugPrint("updateNotification: $e");
+      throw const ResidentException("Nie udało się zapisać ustawienia.");
+    }
+  }
+
+  Stream<LiveList<AppUser>> watchResidents() {
+    return _users.snapshots(includeMetadataChanges: true).map((snapshot) {
+      final users = <AppUser>[];
+      for (final doc in snapshot.docs) {
+        try {
+          users.add(AppUser.fromMap(doc.data(), doc.id));
+        } catch (e) {
+          debugPrint("Pominięto mieszkankę ${doc.id} - złe dane $e");
+        }
+      }
+      _sortUsers(users);
+      return (items: users, fromCache: snapshot.metadata.isFromCache);
+    });
+  }
+
+  void _sortUsers(List<AppUser> users) {
+    users.sort((a, b) {
+      final byFloor = a.floor.compareTo(b.floor);
+      if (byFloor != 0) return byFloor;
+
+      final byRoom = a.roomNumber.compareTo(b.roomNumber);
+      if (byRoom != 0) return byRoom;
+
+      final bySurname = a.surname.compareTo(b.surname);
+      if (bySurname != 0) return bySurname;
+
+      return a.name.compareTo(b.name);
+    });
+  }
+
+  Future<void> deleteResident(AppUser user) async {
+    try {
+      await _users.doc(user.id).delete();
+    } on FirebaseException catch (_) {
+      debugPrint("deleteResident: $e");
+      throw const ResidentException(
+        "Nie udało się usunąć osoby. Spróbuj ponownie.",
       );
     }
   }

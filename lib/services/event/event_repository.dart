@@ -41,6 +41,21 @@ class EventRepository {
         .map((snapshot) => _toEvents(snapshot));
   }
 
+  Stream<LiveList<Event>> watchWeek(DateTime weekStart) {
+    return _events
+        .where(
+          EventFields.start,
+          isGreaterThanOrEqualTo: Timestamp.fromDate(weekStart),
+        )
+        .where(
+          EventFields.start,
+          isLessThan: Timestamp.fromDate(addDays(weekStart, 7)),
+        )
+        .orderBy(EventFields.start)
+        .snapshots(includeMetadataChanges: true)
+        .map((snapshot) => _toEvents(snapshot));
+  }
+
   Future<void> addEvent(Event event) async {
     final eventRef = _events.doc();
     try {

@@ -5,11 +5,10 @@ import 'package:bursa_app/screens/events/event_screen.dart';
 import 'package:bursa_app/screens/laundry_screen.dart';
 import 'package:bursa_app/screens/profile/profile_screen.dart';
 import 'package:bursa_app/services/laundry/laundry_store.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:bursa_app/services/resident/resident_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../models/firestore_collections.dart';
 import 'login_screen.dart';
 
 class HomeShell extends StatefulWidget {
@@ -22,8 +21,9 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _currentPageIdx = 0;
   final LaundryStore _laundryStore = LaundryStore();
-  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _userSubscription;
+  StreamSubscription<bool>? _userSubscription;
   bool _kickedOut = false;
+  final _repository = ResidentRepository();
 
   @override
   void initState() {
@@ -32,13 +32,11 @@ class _HomeShellState extends State<HomeShell> {
 
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
-    _userSubscription = FirebaseFirestore.instance
-        .collection(FirestoreCollections.users)
-        .doc(uid)
-        .snapshots()
+    _userSubscription = _repository
+        .watchUserExists(uid)
         .listen(
-          (doc) {
-            if (!doc.exists) _kickOut();
+          (exists) {
+            if (!exists) _kickOut();
           },
           onError: (Object e) {
             if (e is FirebaseException && e.code == 'permission-denied') {

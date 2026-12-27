@@ -1,12 +1,10 @@
-import 'package:bursa_app/models/firestore_collections.dart';
-import 'package:bursa_app/screens/events/week_panel.dart';
-import 'package:bursa_app/services/connectivity_service.dart';
-import 'package:bursa_app/widgets/error_view.dart';
-import 'package:bursa_app/widgets/loading_view.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 import 'dart:async';
 
+import 'package:bursa_app/screens/events/week_panel.dart';
+import 'package:bursa_app/services/connectivity_service.dart';
+import 'package:bursa_app/services/event/event_repository.dart';
+import 'package:bursa_app/widgets/error_view.dart';
+import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/event.dart';
@@ -29,6 +27,7 @@ class _EventScreenState extends State<EventScreen> {
   late Stream<LiveList<Event>> _eventsStream;
   late final Timer _refreshTimer;
   final _todayKey = GlobalKey();
+  final _repository = EventRepository();
   bool _didAutoScroll = false;
 
   @override
@@ -37,7 +36,7 @@ class _EventScreenState extends State<EventScreen> {
     _refreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       setState(() {});
     });
-    _eventsStream = _loadEvents();
+    _eventsStream = _repository.watchWeek(_weekStart);
   }
 
   @override
@@ -138,29 +137,6 @@ class _EventScreenState extends State<EventScreen> {
     );
   }
 
-  Stream<LiveList<Event>> _loadEvents() {
-    return FirebaseFirestore.instance
-        .collection(FirestoreCollections.events)
-        .where(
-          EventFields.start,
-          isGreaterThanOrEqualTo: Timestamp.fromDate(_weekStart),
-        )
-        .where(
-          EventFields.start,
-          isLessThan: Timestamp.fromDate(addDays(_weekStart, 7)),
-        )
-        .orderBy(EventFields.start)
-        .snapshots(includeMetadataChanges: true)
-        .map(
-          (snapshot) => (
-            items: snapshot.docs
-                .map((doc) => Event.fromMap(doc.data(), doc.id))
-                .toList(),
-            fromCache: snapshot.metadata.isFromCache,
-          ),
-        );
-  }
-
   List<List<Event>> _mapEventList(List<Event> events) {
     final days = List.generate(7, (_) => <Event>[]);
 
@@ -173,7 +149,7 @@ class _EventScreenState extends State<EventScreen> {
   void _changeWeek(int days) {
     setState(() {
       _weekStart = addDays(_weekStart, days);
-      _eventsStream = _loadEvents();
+      _eventsStream = _repository.watchWeek(_weekStart);
       _didAutoScroll = false;
     });
   }

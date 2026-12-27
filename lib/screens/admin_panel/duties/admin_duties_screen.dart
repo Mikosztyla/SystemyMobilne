@@ -217,9 +217,7 @@ class _AdminDutiesScreenState extends State<AdminDutiesScreen> {
     String? errorMessage;
     try {
       await _repository.deleteDuty(duty);
-      if (!mounted) return;
     } on DutyException catch (e) {
-      if (!mounted) return;
       errorMessage = e.message;
     }
 

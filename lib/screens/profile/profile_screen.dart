@@ -1,14 +1,14 @@
-import 'package:bursa_app/models/firestore_collections.dart';
+import 'package:bursa_app/models/app_user.dart';
 import 'package:bursa_app/screens/login_screen.dart';
 import 'package:bursa_app/screens/profile/admin_panel_button.dart';
 import 'package:bursa_app/screens/profile/profile_header.dart';
-import 'package:bursa_app/screens/profile/switch_tile.dart';
 import 'package:bursa_app/screens/profile/settings_group.dart';
+import 'package:bursa_app/screens/profile/switch_tile.dart';
+import 'package:bursa_app/services/resident/resident_exception.dart';
+import 'package:bursa_app/services/resident/resident_repository.dart';
 import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:bursa_app/models/app_user.dart';
 
 import '../../widgets/error_view.dart';
 import 'constants.dart';
@@ -24,6 +24,7 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final Map<String, bool> _notifications = {};
   late final Future<AppUser> _userFuture;
+  final _repository = ResidentRepository();
 
   @override
   void initState() {
@@ -149,13 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<AppUser> _loadUser() async {
     final uid = FirebaseAuth.instance.currentUser!.uid;
-
-    final doc = await FirebaseFirestore.instance
-        .collection(FirestoreCollections.users)
-        .doc(uid)
-        .get();
-
-    AppUser user = AppUser.fromMap(doc.data()!, uid);
+    final user = await _repository.getUser(uid);
 
     _notifications[UserFields.notifyDuties] = user.notifyDuties;
     _notifications[UserFields.notifyLaundry] = user.notifyLaundry;
@@ -170,18 +165,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     try {
       final uid = FirebaseAuth.instance.currentUser!.uid;
-      await FirebaseFirestore.instance
-          .collection(FirestoreCollections.users)
-          .doc(uid)
-          .update({name: value});
-    } catch (e) {
+      await _repository.updateNotification(uid, name, value);
+    } on ResidentException catch (e) {
       if (!mounted) return;
       setState(() {
         _notifications[name] = !value;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Nie udało się zapisać ustawienia")),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 

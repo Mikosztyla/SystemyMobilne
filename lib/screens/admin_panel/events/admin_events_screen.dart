@@ -278,9 +278,7 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
     String? errorMessage;
     try {
       await _repository.deleteEvent(event);
-      if (!mounted) return;
     } on EventException catch (e) {
-      if (!mounted) return;
       errorMessage = e.message;
     }
 
