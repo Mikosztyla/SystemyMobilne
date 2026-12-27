@@ -65,7 +65,7 @@ class MachineTile extends StatelessWidget {
           ),
           if (status != MachineStatus.free) ...[
             const SizedBox(width: 8),
-            StatusChip(status: status, busyUntil: machine.currentSession?.endsAt),
+            StatusChip(status: status),
           ],
         ],
       ),

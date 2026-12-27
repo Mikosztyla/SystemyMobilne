@@ -32,7 +32,7 @@ class LaundryRepository {
         try {
           machines.add(Machine.fromMap(doc.id, doc.data()));
         } catch (e) {
-          debugPrint("Pominięto pralkę ${doc.id} – złe dane: $e");
+          debugPrint("Pominięto urządzenie ${doc.id} – złe dane: $e");
         }
       }
       machines.sort((a, b) => a.name.compareTo(b.name));
@@ -112,16 +112,16 @@ class LaundryRepository {
         final snapshot = await tx.get(machineRef);
         final data = snapshot.data();
         if (data == null) {
-          throw const LaundryException("Tej pralki nie ma już w systemie.");
+          throw const LaundryException("Tego urządzenia nie ma już w systemie.");
         }
         final fresh = Machine.fromMap(snapshot.id, data);
         final startedAt = DateTime.now();
         if (fresh.outOfOrder) {
-          throw const LaundryException("Ta pralka ma awarię.");
+          throw const LaundryException("To urządzenie ma awarię.");
         }
         if (fresh.isBusyAt(startedAt) && !replaceRunning) {
           throw const LaundryException(
-            "Ktoś właśnie zaczął pranie na tej pralce.",
+            "Ktoś właśnie uruchomił to urządzenie.",
           );
         }
 
@@ -197,7 +197,7 @@ class LaundryRepository {
 
   Future<void> addMachine(Machine machine) async {
     if (await _qrCodeTaken(machine.qrCode, exceptId: machine.id)) {
-      throw const LaundryException('Ten kod QR ma już inna pralka.');
+      throw const LaundryException('Ten kod QR ma już inne urządzenie.');
     }
 
     final machineRef = _machines.doc();
@@ -205,14 +205,14 @@ class LaundryRepository {
       await machineRef.set(machine.toMap());
     } on FirebaseException catch (_) {
       throw const LaundryException(
-        "Nie udało się dodać urządzenia. Spróbuj ponownie",
+        "Nie udało się dodać urządzenia. Spróbuj ponownie.",
       );
     }
   }
 
   Future<void> updateMachine(Machine machine) async {
     if (await _qrCodeTaken(machine.qrCode, exceptId: machine.id)) {
-      throw const LaundryException('Ten kod QR ma już inna pralka.');
+      throw const LaundryException('Ten kod QR ma już inne urządzenie.');
     }
 
     try {
@@ -228,7 +228,7 @@ class LaundryRepository {
           });
     } on FirebaseException catch (_) {
       throw const LaundryException(
-        "Nie udało się zapisać zmian. Spróbuj ponownie",
+        "Nie udało się zapisać zmian. Spróbuj ponownie.",
       );
     }
   }
@@ -245,7 +245,7 @@ class LaundryRepository {
         final fresh = Machine.fromMap(snapshot.id, data);
         if (fresh.isBusyAt(DateTime.now())) {
           throw const LaundryException(
-            "Na tej pralce trwa pranie. Usuń ją, gdy się skończy.",
+            "Na tym urządzeniu trwa program. Usuń je, gdy się skończy.",
           );
         }
 
@@ -255,7 +255,7 @@ class LaundryRepository {
       rethrow;
     } catch (e) {
       throw const LaundryException(
-        "Nie udało się usunąć pralki. Spróbuj ponownie.",
+        "Nie udało się usunąć urządzenia. Spróbuj ponownie.",
       );
     }
   }

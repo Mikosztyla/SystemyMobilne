@@ -38,14 +38,14 @@ class LaundryScreen extends StatelessWidget {
             if (ConnectivityService.instance.isOffline) {
               return const ErrorView(
                 title: 'Jesteś offline',
-                message: 'Połącz się z internetem, żeby zobaczyć pralki.',
+                message: 'Połącz się z internetem, żeby zobaczyć urządzenia.',
               );
             }
             if (store.isFromCache) return LoadingView();
             return InfoView(
               icon: Icons.local_laundry_service_outlined,
-              title: 'Brak pralek',
-              message: 'Nie dodano jeszcze żadnej pralki.',
+              title: 'Brak urządzeń',
+              message: 'Nie dodano jeszcze żadnego urządzenia.',
             );
           }
 
@@ -87,11 +87,6 @@ class LaundryScreen extends StatelessWidget {
         FreeMachineAlertCard(store: store),
         const SizedBox(height: 10),
       ],
-      if (store.machines.isEmpty)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 16),
-          child: Text("Nie ma jeszcze żadnych pralek."),
-        ),
       for (final machine in store.machines) ...[
         MachineCard(
           machine: machine,

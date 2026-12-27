@@ -34,9 +34,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final keyboardOpen =
-        MediaQuery.viewInsetsOf(context).bottom >
-        0; //  TODO: jakoś ładniej by to zrobił
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return Scaffold(
       body: SafeArea(
@@ -181,7 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 )
                               : const Text("Zaloguj się"),
                         ),
-                        // TODO: uncomment when we want to add 'forgot your password' logic
+                        // uncomment when we want to add 'forgot your password' logic
                         // SizedBox(height: 16),
                         // Center(
                         //   child: TextButton(
@@ -212,7 +210,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 if (!keyboardOpen) SizedBox(height: 16),
-                // TODO czy moge wywalić tego ifa?
               ],
             ],
           ),
@@ -264,7 +261,7 @@ class _LoginScreenState extends State<LoginScreen> {
           _ => 'Błąd logowania (${e.code})',
         };
       });
-    } on FirebaseException catch (_){
+    } on FirebaseException catch (_) {
       await FirebaseAuth.instance.signOut();
       setState(() {
         _errorMessage = "Błąd bazy danych. Spróbuj ponownie";

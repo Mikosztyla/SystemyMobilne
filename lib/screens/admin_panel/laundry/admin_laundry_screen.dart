@@ -48,7 +48,7 @@ class _AdminLaundryScreenState extends State<AdminLaundryScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Zarządzaj pralkami")),
+      appBar: AppBar(title: const Text("Zarządzaj pralnią")),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(null),
         icon: Icon(Icons.add_outlined, size: 28),
@@ -85,7 +85,7 @@ class _AdminLaundryScreenState extends State<AdminLaundryScreen> {
               if (offline) {
                 return const ErrorView(
                   title: "Jesteś offline",
-                  message: "Połącz się z internetem, żeby zobaczyć pralki.",
+                  message: "Połącz się z internetem, żeby zobaczyć urządzenia.",
                   bottomSpace: fabBottomSpace,
                 );
               }
@@ -94,8 +94,8 @@ class _AdminLaundryScreenState extends State<AdminLaundryScreen> {
               }
               return InfoView(
                 icon: Icons.local_laundry_service_outlined,
-                title: 'Brak pralek',
-                message: 'Nie dodano jeszcze żadnej pralki.',
+                title: 'Brak urządzeń',
+                message: 'Nie dodano jeszcze żadnego urządzenia.',
                 bottomSpace: fabBottomSpace,
               );
             }
@@ -161,7 +161,7 @@ class _AdminLaundryScreenState extends State<AdminLaundryScreen> {
         ),
         title: Text('Usunąć: ${machine.name}?'),
         content: Text(
-          "Pralka zniknie z listy. Historia prań i opłat zostanie zachowana.",
+          "Urządzenie zniknie z listy. Historia zostanie zachowana.",
           textAlign: TextAlign.center,
         ),
         actions: [

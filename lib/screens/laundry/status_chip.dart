@@ -24,7 +24,11 @@ class StatusChip extends StatelessWidget {
       MachineStatus.free => (Icons.check_circle, "Wolna"),
       MachineStatus.busy => (
         Icons.hourglass_top,
-        short ? "do $until" : "Zajęta do $until",
+        busyUntil == null
+            ? "Zajęta"
+            : short
+            ? "do $until"
+            : "Zajęta do $until",
       ),
       MachineStatus.outOfOrder => (Icons.build, "Awaria"),
     };

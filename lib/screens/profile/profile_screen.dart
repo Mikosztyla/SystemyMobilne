@@ -101,24 +101,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       });
                     },
                   ),
-                  ListTile(
-                    leading: Icon(Icons.dark_mode_outlined, size: iconSize),
-                    subtitle: Text(
-                      "Zgodny z systemem",
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    title: Text(
-                      "Motyw",
-                      style: textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                    trailing: Icon(Icons.chevron_right_rounded, size: iconSize),
-                    onTap: () {}, //TODO
-                  ),
+                  // uncommend when dark theme is added
+                  // ListTile(
+                  //   leading: Icon(Icons.dark_mode_outlined, size: iconSize),
+                  //   subtitle: Text(
+                  //     "Zgodny z systemem",
+                  //     style: textTheme.bodyMedium?.copyWith(
+                  //       color: colorScheme.onSurfaceVariant,
+                  //     ),
+                  //   ),
+                  //   title: Text(
+                  //     "Motyw",
+                  //     style: textTheme.bodyLarge?.copyWith(
+                  //       fontWeight: FontWeight.w700,
+                  //       color: colorScheme.onSurface,
+                  //     ),
+                  //   ),
+                  //   trailing: Icon(Icons.chevron_right_rounded, size: iconSize),
+                  //   onTap: () {}, //TODO
+                  // ),
                 ],
               ),
               SizedBox(height: 16),
