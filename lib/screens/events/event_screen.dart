@@ -1,5 +1,6 @@
 import 'package:bursa_app/models/firestore_collections.dart';
 import 'package:bursa_app/screens/events/week_panel.dart';
+import 'package:bursa_app/services/connectivity_service.dart';
 import 'package:bursa_app/widgets/error_view.dart';
 import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -58,73 +59,78 @@ class _EventScreenState extends State<EventScreen> {
             startDate: _weekStart,
           ),
           Expanded(
-            child: StreamBuilder<LiveList<Event>>(
-              stream: _eventsStream,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return LoadingView();
-                }
-                if (snapshot.hasError) {
-                  return ErrorView(error: snapshot.error);
-                }
-
-                final data = snapshot.data!;
-
-                if (data.items.isEmpty) {
-                  if (data.fromCache) {
-                    return const ErrorView(
-                      title: "Jesteś offline",
-                      message: "Połącz się z internetem, żeby zobaczyć wydarzenia.",
-                    );
+            child: ListenableBuilder(
+              listenable: ConnectivityService.instance,
+              builder: (context, _) => StreamBuilder<LiveList<Event>>(
+                stream: _eventsStream,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return LoadingView();
                   }
-                  return InfoView(
-                    icon: Icons.event_available_outlined,
-                    title: 'Spokojny tydzień',
-                    message: 'W tym tygodniu nic się nie dzieje. Gdy coś zostanie zaplanowane, zobaczysz to tutaj.',
-                  );
-                }
+                  if (snapshot.hasError) {
+                    return ErrorView(error: snapshot.error);
+                  }
 
-                final events = _mapEventList(data.items);
-                final scrollTarget = _scrollTargetDay(events);
+                  final data = snapshot.data!;
+                  final offline = ConnectivityService.instance.isOffline;
 
-                if (!_didAutoScroll && scrollTarget != null) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    final ctx = _todayKey.currentContext;
-                    if (ctx != null) {
-                      Scrollable.ensureVisible(
-                        ctx,
-                        duration: const Duration(milliseconds: 600),
+                  if (data.items.isEmpty) {
+                    if (offline) {
+                      return const ErrorView(
+                        title: "Jesteś offline",
+                        message: "Połącz się z internetem, żeby zobaczyć wydarzenia.",
                       );
                     }
-                  });
-                  _didAutoScroll = true;
-                }
+                    if (data.fromCache) return LoadingView();
+                    return InfoView(
+                      icon: Icons.event_available_outlined,
+                      title: 'Spokojny tydzień',
+                      message: 'W tym tygodniu nic się nie dzieje. Gdy coś zostanie zaplanowane, zobaczysz to tutaj.',
+                    );
+                  }
 
-                return Column(
-                  children: [
-                    if (data.fromCache) OfflineBanner(),
-                    Expanded(
-                      child: ListView(
-                        padding: EdgeInsets.all(16),
-                        children: [
-                          for (var i = 0; i < 7; i++)
-                            if (events[i].isNotEmpty) ...[
-                              DayHeader(
-                                key: i == scrollTarget ? _todayKey : null,
-                                date: addDays(_weekStart, i),
-                              ),
-                              SizedBox(height: 8),
-                              for (final e in events[i]) ...[
-                                EventTile(event: e),
-                                SizedBox(height: 12),
+                  final events = _mapEventList(data.items);
+                  final scrollTarget = _scrollTargetDay(events);
+
+                  if (!_didAutoScroll && scrollTarget != null) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      final ctx = _todayKey.currentContext;
+                      if (ctx != null) {
+                        Scrollable.ensureVisible(
+                          ctx,
+                          duration: const Duration(milliseconds: 600),
+                        );
+                      }
+                    });
+                    _didAutoScroll = true;
+                  }
+
+                  return Column(
+                    children: [
+                      if (offline) OfflineBanner(),
+                      Expanded(
+                        child: ListView(
+                          padding: EdgeInsets.all(16),
+                          children: [
+                            for (var i = 0; i < 7; i++)
+                              if (events[i].isNotEmpty) ...[
+                                DayHeader(
+                                  key: i == scrollTarget ? _todayKey : null,
+                                  date: addDays(_weekStart, i),
+                                ),
+                                SizedBox(height: 8),
+                                for (final e in events[i]) ...[
+                                  EventTile(event: e),
+                                  SizedBox(height: 12),
+                                ],
                               ],
-                            ],
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ],

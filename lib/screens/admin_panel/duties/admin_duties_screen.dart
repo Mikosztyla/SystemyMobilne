@@ -1,6 +1,7 @@
 import 'package:bursa_app/screens/admin_panel/duties/duty_tile_admin.dart';
 import 'package:bursa_app/screens/events/week_panel.dart';
 import 'package:bursa_app/screens/utils/date_utils.dart';
+import 'package:bursa_app/services/connectivity_service.dart';
 import 'package:bursa_app/services/duty/duty_repository.dart';
 import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:material_ui/material_ui.dart';
@@ -76,56 +77,61 @@ class _AdminDutiesScreenState extends State<AdminDutiesScreen> {
             ),
           ),
           Expanded(
-            child: StreamBuilder<LiveList<Duty>>(
-              key: ValueKey('$_weekStart-$_floor'),
-              stream: _dutyStream,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting &&
-                    !snapshot.hasData) {
-                  return LoadingView();
-                }
-                if (snapshot.hasError) {
-                  return ErrorView(error: snapshot.error);
-                }
+            child: ListenableBuilder(
+              listenable: ConnectivityService.instance,
+              builder: (context, _) => StreamBuilder<LiveList<Duty>>(
+                key: ValueKey('$_weekStart-$_floor'),
+                stream: _dutyStream,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting &&
+                      !snapshot.hasData) {
+                    return LoadingView();
+                  }
+                  if (snapshot.hasError) {
+                    return ErrorView(error: snapshot.error);
+                  }
 
-                final data = snapshot.data!;
-                duties = data.items;
+                  final data = snapshot.data!;
+                  duties = data.items;
+                  final offline = ConnectivityService.instance.isOffline;
 
-                if (data.items.isEmpty) {
-                  if (data.fromCache) {
-                    return const ErrorView(
-                      title: "Jesteś offline",
-                      message: "Połącz się z internetem, żeby zobaczyć przydzielone dyżury.",
+                  if (data.items.isEmpty) {
+                    if (offline) {
+                      return const ErrorView(
+                        title: "Jesteś offline",
+                        message: "Połącz się z internetem, żeby zobaczyć przydzielone dyżury.",
+                      );
+                    }
+                    if (data.fromCache) return LoadingView();
+                    return InfoView(
+                      icon: Icons.assignment_ind_outlined,
+                      title: 'Brak dyżurów w tym tygodniu',
+                      message: 'Przydziel dyżury, aby mieszkanki zobaczyły swój grafik.',
                     );
                   }
-                  return InfoView(
-                    icon: Icons.assignment_ind_outlined,
-                    title: 'Brak dyżurów w tym tygodniu',
-                    message: 'Przydziel dyżury, aby mieszkanki zobaczyły swój grafik.',
-                  );
-                }
 
-                return Column(
-                  children: [
-                    if (data.fromCache) OfflineBanner(),
-                    Expanded(
-                      child: ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 124),
-                        children: [
-                          for (var i = 0; i < duties.length; i++) ...[
-                            DutyTileAdmin(
-                              duty: duties[i],
-                              onEdit: () => _openForm(duties[i]),
-                              onDelete: () => _deleteEvent(duties[i]),
-                            ),
-                            SizedBox(height: 8),
+                  return Column(
+                    children: [
+                      if (offline) OfflineBanner(),
+                      Expanded(
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 124),
+                          children: [
+                            for (var i = 0; i < duties.length; i++) ...[
+                              DutyTileAdmin(
+                                duty: duties[i],
+                                onEdit: () => _openForm(duties[i]),
+                                onDelete: () => _deleteEvent(duties[i]),
+                              ),
+                              SizedBox(height: 8),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ],

@@ -10,7 +10,9 @@ import 'package:bursa_app/screens/laundry/sheets/my_wash_sheet.dart';
 import 'package:bursa_app/services/laundry/laundry_store.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../services/connectivity_service.dart';
 import '../widgets/error_view.dart';
+import '../widgets/info_view.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/offline_banner.dart';
 
@@ -24,7 +26,7 @@ class LaundryScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text("Pralnia")),
       body: ListenableBuilder(
-        listenable: store,
+        listenable: Listenable.merge([store, ConnectivityService.instance]),
         builder: (context, _) {
           if (!store.isReady) {
             return store.error != null
@@ -32,16 +34,24 @@ class LaundryScreen extends StatelessWidget {
                 : const LoadingView();
           }
 
-          if (store.isOffline && store.machines.isEmpty) {
-            return const ErrorView(
-              title: 'Jesteś offline',
-              message: 'Połącz się z internetem, żeby zobaczyć pralki.',
+          if (store.machines.isEmpty) {
+            if (ConnectivityService.instance.isOffline) {
+              return const ErrorView(
+                title: 'Jesteś offline',
+                message: 'Połącz się z internetem, żeby zobaczyć pralki.',
+              );
+            }
+            if (store.isFromCache) return LoadingView();
+            return InfoView(
+              icon: Icons.local_laundry_service_outlined,
+              title: 'Brak pralek',
+              message: 'Nie dodano jeszcze żadnej pralki.',
             );
           }
 
           return Column(
             children: [
-              if (store.isOffline) ...[
+              if (ConnectivityService.instance.isOffline) ...[
                 OfflineBanner(),
                 const SizedBox(height: 12),
               ],

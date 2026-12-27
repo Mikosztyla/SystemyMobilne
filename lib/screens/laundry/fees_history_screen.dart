@@ -1,6 +1,7 @@
 import 'package:bursa_app/models/laundry_session.dart';
 import 'package:bursa_app/screens/laundry/fees_card.dart';
 import 'package:bursa_app/screens/laundry/laundry_format.dart';
+import 'package:bursa_app/services/connectivity_service.dart';
 import 'package:bursa_app/services/laundry/laundry_fees.dart';
 import 'package:bursa_app/services/laundry/laundry_store.dart';
 import 'package:bursa_app/screens/profile/settings_group.dart';
@@ -19,10 +20,10 @@ class FeesHistoryScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text("Moje opłaty")),
       body: ListenableBuilder(
-        listenable: store,
+        listenable: Listenable.merge([store, ConnectivityService.instance]),
         builder: (context, _) {
           final months = LaundryFees.byMonth(store.mySessions);
-          if (store.isOffline && months.isEmpty) {
+          if (ConnectivityService.instance.isOffline && months.isEmpty) {
             return const ErrorView(
               title: 'Jesteś offline',
               message: 'Połącz się z internetem, żeby zobaczyć historię prań.',
@@ -31,7 +32,7 @@ class FeesHistoryScreen extends StatelessWidget {
 
           return Column(
             children: [
-              if (store.isOffline) ...[OfflineBanner(), SizedBox(height: 12)],
+              if (ConnectivityService.instance.isOffline) ...[OfflineBanner(), SizedBox(height: 12)],
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),

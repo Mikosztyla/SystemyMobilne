@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bursa_app/screens/admin_panel/events/event_tile_admin.dart';
 import 'package:bursa_app/screens/events/day_header.dart';
 import 'package:bursa_app/screens/utils/date_utils.dart';
+import 'package:bursa_app/services/connectivity_service.dart';
 import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -108,83 +109,88 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
             ),
           ),
           Expanded(
-            child: StreamBuilder<LiveList<Event>>(
-              key: ValueKey(_past),
-              stream: _eventStream,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting &&
-                    !snapshot.hasData) {
-                  return LoadingView();
-                }
-                if (snapshot.hasError) {
-                  return ErrorView(error: snapshot.error);
-                }
+            child: ListenableBuilder(
+              listenable: ConnectivityService.instance,
+              builder: (context, _) => StreamBuilder<LiveList<Event>>(
+                key: ValueKey(_past),
+                stream: _eventStream,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting &&
+                      !snapshot.hasData) {
+                    return LoadingView();
+                  }
+                  if (snapshot.hasError) {
+                    return ErrorView(error: snapshot.error);
+                  }
 
-                final data = snapshot.data!;
+                  final data = snapshot.data!;
+                  final offline = ConnectivityService.instance.isOffline;
 
-                if (data.items.isEmpty) {
-                  if (data.fromCache) {
-                    return const ErrorView(
-                      title: "Jesteś offline",
-                      message:
-                          "Połącz się z internetem, żeby zobaczyć wydarzenia.",
+                  if (data.items.isEmpty) {
+                    if (offline) {
+                      return const ErrorView(
+                        title: "Jesteś offline",
+                        message:
+                            "Połącz się z internetem, żeby zobaczyć wydarzenia.",
+                      );
+                    }
+                    if (data.fromCache) return LoadingView();
+                    return InfoView(
+                      icon: _past ? Icons.history : Icons.event_available_outlined,
+                      title: _past
+                          ? 'Brak minionych wydarzeń'
+                          : 'Brak nadchodzących wydarzeń',
+                      message: _past
+                          ? 'Zakończone wydarzenia pojawią się tutaj.'
+                          : 'Dodaj wydarzenie, aby mieszkanki mogły je zobaczyć.',
                     );
                   }
-                  return InfoView(
-                    icon: _past ? Icons.history : Icons.event_available_outlined,
-                    title: _past
-                        ? 'Brak minionych wydarzeń'
-                        : 'Brak nadchodzących wydarzeń',
-                    message: _past
-                        ? 'Zakończone wydarzenia pojawią się tutaj.'
-                        : 'Dodaj wydarzenie, aby mieszkanki mogły je zobaczyć.',
-                  );
-                }
 
-                final events = data.items;
+                  final events = data.items;
 
-                return Column(
-                  children: [
-                    if (data.fromCache) OfflineBanner(),
-                    Expanded(
-                      child: ListView(
-                        padding: EdgeInsets.fromLTRB(16, 16, 16, 124),
-                        children: [
-                          for (var i = 0; i < events.length; i++) ...[
-                            if (i == 0 ||
-                                startOfDay(events[i].start) !=
-                                    startOfDay(events[i - 1].start)) ...[
-                              if (i != 0) SizedBox(height: 8),
-                              DayHeader(date: events[i].start, showYear: true),
-                              SizedBox(height: 8),
-                            ],
-                            EventTileAdmin(
-                              event: events[i],
-                              onDelete: () => _deleteEvent(events[i]),
-                              onEdit: () => _openForm(events[i]),
-                            ),
-                            SizedBox(height: 4),
-                          ],
-                          if (_past && events.length == _currentLimit)
-                            Center(
-                              child: TextButton.icon(
-                                onPressed: () => setState(() {
-                                  _currentLimit += pageSize;
-                                  _eventStream = _loadEvents();
-                                }),
-                                style: TextButton.styleFrom(
-                                  textStyle: const TextStyle(fontSize: 18),
-                                ),
-                                icon: Icon(Icons.expand_more_rounded, size: 24),
-                                label: Text("Pokaż starsze"),
+                  return Column(
+                    children: [
+                      if (offline) OfflineBanner(),
+                      Expanded(
+                        child: ListView(
+                          padding: EdgeInsets.fromLTRB(16, 16, 16, 124),
+                          children: [
+                            for (var i = 0; i < events.length; i++) ...[
+                              if (i == 0 ||
+                                  startOfDay(events[i].start) !=
+                                      startOfDay(events[i - 1].start)) ...[
+                                if (i != 0) SizedBox(height: 8),
+                                DayHeader(date: events[i].start, showYear: true),
+                                SizedBox(height: 8),
+                              ],
+                              EventTileAdmin(
+                                event: events[i],
+                                onDelete: () => _deleteEvent(events[i]),
+                                onEdit: () => _openForm(events[i]),
                               ),
-                            ),
-                        ],
+                              SizedBox(height: 4),
+                            ],
+                            if (_past && events.length == _currentLimit)
+                              Center(
+                                child: TextButton.icon(
+                                  onPressed: () => setState(() {
+                                    _currentLimit += pageSize;
+                                    _eventStream = _loadEvents();
+                                  }),
+                                  style: TextButton.styleFrom(
+                                    textStyle: const TextStyle(fontSize: 18),
+                                  ),
+                                  icon: Icon(Icons.expand_more_rounded, size: 24),
+                                  label: Text("Pokaż starsze"),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ],

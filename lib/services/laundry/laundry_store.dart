@@ -31,8 +31,8 @@ class LaundryStore extends ChangeNotifier {
   bool _isReady = false;
   String? _error;
   bool _disposed = false;
-  bool _isOffline = false;
-  bool get isOffline => _isOffline;
+  bool _isFromCache = false;
+  bool get isFromCache => _isFromCache;
 
   LaundryStore({
     LaundryRepository? repository,
@@ -198,7 +198,7 @@ class LaundryStore extends ChangeNotifier {
 
   void _onMachines(LiveList<Machine> data) {
     _machines = data.items;
-    _isOffline = data.fromCache;
+    _isFromCache = data.fromCache;
     _now = DateTime.now();
     _isReady = true;
     _error = null;

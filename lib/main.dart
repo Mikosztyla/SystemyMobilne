@@ -1,5 +1,6 @@
 import 'package:bursa_app/screens/home_shell.dart';
 import 'package:bursa_app/screens/login_screen.dart';
+import 'package:bursa_app/services/connectivity_service.dart';
 import 'package:bursa_app/theme/app_theme.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +12,7 @@ import 'firebase_options.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await ConnectivityService.instance.init();
   await initializeDateFormatting('pl');
   final user = await FirebaseAuth.instance.authStateChanges().first;
   runApp(BursaApp(isLoggedIn: user != null));

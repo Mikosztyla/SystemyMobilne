@@ -1,5 +1,6 @@
 import 'package:bursa_app/screens/admin_panel/residents/resident_form_screen.dart';
 import 'package:bursa_app/screens/admin_panel/residents/resident_tile.dart';
+import 'package:bursa_app/services/connectivity_service.dart';
 import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:bursa_app/widgets/offline_banner.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -62,66 +63,71 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
       ),
-      body: StreamBuilder<LiveList<AppUser>>(
-        stream: _userStream,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return LoadingView();
-          }
-          if (snapshot.hasError) {
-            return ErrorView(error: snapshot.error);
-          }
+      body: ListenableBuilder(
+        listenable: ConnectivityService.instance,
+        builder: (context, _) => StreamBuilder<LiveList<AppUser>>(
+          stream: _userStream,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return LoadingView();
+            }
+            if (snapshot.hasError) {
+              return ErrorView(error: snapshot.error);
+            }
 
-          final data = snapshot.data!;
+            final data = snapshot.data!;
+            final offline = ConnectivityService.instance.isOffline;
 
-          if (data.items.isEmpty) {
-            if (data.fromCache) {
-              return const ErrorView(
-                title: "Jesteś offline",
-                message: "Połącz się z internetem, żeby zobaczyć mieszkanki.",
+            if (data.items.isEmpty) {
+              if (offline) {
+                return const ErrorView(
+                  title: "Jesteś offline",
+                  message: "Połącz się z internetem, żeby zobaczyć mieszkanki.",
+                );
+              }
+              if (data.fromCache) return LoadingView();
+              return const InfoView(
+                icon: Icons.group_outlined,
+                title: 'Brak mieszkanek',
+                message: 'Dodaj pierwszą mieszkankę.',
               );
             }
-            return const InfoView(
-              icon: Icons.group_outlined,
-              title: 'Brak mieszkanek',
-              message: 'Dodaj pierwszą mieszkankę.',
-            );
-          }
 
-          final users = data.items;
-          _sortUsers(users);
+            final users = data.items;
+            _sortUsers(users);
 
-          return Column(
-            children: [
-              if (data.fromCache) OfflineBanner(),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.fromLTRB(16, 16, 16, 124),
-                  children: [
-                    for (var i = 0; i < users.length; i++) ...[
-                      if (i == 0 || users[i].floor != users[i - 1].floor) ...[
-                        SizedBox(height: 4),
-                        FloorHeader(
-                          floor: users[i].floorLabel,
-                          residentsNumber: users
-                              .where((u) => u.floor == users[i].floor)
-                              .length,
+            return Column(
+              children: [
+                if (offline) OfflineBanner(),
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(16, 16, 16, 124),
+                    children: [
+                      for (var i = 0; i < users.length; i++) ...[
+                        if (i == 0 || users[i].floor != users[i - 1].floor) ...[
+                          SizedBox(height: 4),
+                          FloorHeader(
+                            floor: users[i].floorLabel,
+                            residentsNumber: users
+                                .where((u) => u.floor == users[i].floor)
+                                .length,
+                          ),
+                          SizedBox(height: 8),
+                        ],
+                        ResidentTile(
+                          user: users[i],
+                          onDelete: () => _deleteUser(users[i]),
+                          onEdit: () => _openForm(users[i]),
                         ),
-                        SizedBox(height: 8),
+                        SizedBox(height: 4),
                       ],
-                      ResidentTile(
-                        user: users[i],
-                        onDelete: () => _deleteUser(users[i]),
-                        onEdit: () => _openForm(users[i]),
-                      ),
-                      SizedBox(height: 4),
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
