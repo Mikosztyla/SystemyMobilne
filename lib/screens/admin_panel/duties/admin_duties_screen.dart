@@ -10,6 +10,7 @@ import '../../../constants.dart';
 import '../../../models/duty.dart';
 import '../../../models/live_list.dart';
 import '../../../services/duty/duty_exception.dart';
+import '../../../widgets/confirm_delete_dialog.dart';
 import '../../../widgets/error_view.dart';
 import '../../../widgets/info_view.dart';
 import '../../../widgets/offline_banner.dart';
@@ -179,40 +180,12 @@ class _AdminDutiesScreenState extends State<AdminDutiesScreen> {
   }
 
   Future<void> _deleteEvent(Duty duty) async {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        icon: Icon(
-          Icons.highlight_remove_outlined,
-          color: colorScheme.error,
-          size: 32,
-        ),
-        title: Text("Usunąć dyżur: ${duty.type.label}"),
-        content: Text(
-          "Przydział zostanie usunięty",
-          textAlign: TextAlign.center,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('Anuluj'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: colorScheme.error,
-              foregroundColor: colorScheme.onError,
-              minimumSize: const Size(64, 40),
-            ),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('Usuń'),
-          ),
-        ],
-      ),
+    final confirmed = await confirmDelete(
+      context,
+      title: "Usunąć dyżur: ${duty.type.label}",
+      message: "Przydział zostanie usunięty",
     );
-
-    if (confirmed != true) return;
+    if (!confirmed) return;
 
     String? errorMessage;
     try {

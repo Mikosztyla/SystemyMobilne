@@ -12,6 +12,7 @@ import '../../../models/event.dart';
 import '../../../models/live_list.dart';
 import '../../../services/event/event_exception.dart';
 import '../../../services/event/event_repository.dart';
+import '../../../widgets/confirm_delete_dialog.dart';
 import '../../../widgets/error_view.dart';
 import '../../../widgets/info_view.dart';
 import '../../../widgets/offline_banner.dart';
@@ -249,40 +250,12 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
   }
 
   Future<void> _deleteEvent(Event event) async {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        icon: Icon(
-          Icons.highlight_remove_outlined,
-          color: colorScheme.error,
-          size: 32,
-        ),
-        title: Text('Usunąć: ${event.title}?'),
-        content: Text(
-          "Wydarzenie zostanie usunięte",
-          textAlign: TextAlign.center,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('Anuluj'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: colorScheme.error,
-              foregroundColor: colorScheme.onError,
-              minimumSize: const Size(64, 40),
-            ),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('Usuń'),
-          ),
-        ],
-      ),
+    final confirmed = await confirmDelete(
+      context,
+      title: "Usunąć: ${event.title}?",
+      message: "Wydarzenie zostanie usunięte",
     );
-
-    if (confirmed != true) return;
+    if (!confirmed) return;
 
     String? errorMessage;
     try {

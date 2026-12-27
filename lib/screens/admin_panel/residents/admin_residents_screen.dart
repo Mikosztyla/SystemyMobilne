@@ -12,6 +12,7 @@ import '../../../constants.dart';
 import '../../../models/app_user.dart';
 import '../../../models/live_list.dart';
 import '../../../services/resident/resident_exception.dart';
+import '../../../widgets/confirm_delete_dialog.dart';
 import '../../../widgets/error_view.dart';
 import '../../../widgets/info_view.dart';
 import 'floor_header.dart';
@@ -160,40 +161,12 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
   }
 
   Future<void> _deleteUser(AppUser user) async {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        icon: Icon(
-          Icons.person_remove_outlined,
-          color: colorScheme.error,
-          size: 32,
-        ),
-        title: Text('Usunąć: ${user.name} ${user.surname}?'),
-        content: Text(
-          "Ta osoba straci dostęp do aplikacji.",
-          textAlign: TextAlign.center,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('Anuluj'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: colorScheme.error,
-              foregroundColor: colorScheme.onError,
-              minimumSize: const Size(64, 40),
-            ),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('Usuń'),
-          ),
-        ],
-      ),
+    final confirmed = await confirmDelete(
+      context,
+      title: "Usunąć: ${user.name} ${user.surname}?",
+      message: "Ta osoba straci dostęp do aplikacji.",
     );
-
-    if (confirmed != true) return;
+    if (!confirmed) return;
 
     String? errorMessage;
     try {
