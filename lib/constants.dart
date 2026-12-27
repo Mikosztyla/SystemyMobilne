@@ -6,3 +6,5 @@ const roomsByFloor = <int, List<int>>{
 };
 
 List<int> roomsOnFloor(int floor) => roomsByFloor[floor] ?? [];
+
+const fabBottomSpace = 80.0;

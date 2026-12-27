@@ -6,6 +6,7 @@ import 'package:bursa_app/services/duty/duty_repository.dart';
 import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../constants.dart';
 import '../../../models/duty.dart';
 import '../../../models/live_list.dart';
 import '../../../services/duty/duty_exception.dart';
@@ -85,10 +86,13 @@ class _AdminDutiesScreenState extends State<AdminDutiesScreen> {
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting &&
                       !snapshot.hasData) {
-                    return LoadingView();
+                    return LoadingView(bottomSpace: fabBottomSpace);
                   }
                   if (snapshot.hasError) {
-                    return ErrorView(error: snapshot.error);
+                    return ErrorView(
+                      error: snapshot.error,
+                      bottomSpace: fabBottomSpace,
+                    );
                   }
 
                   final data = snapshot.data!;
@@ -100,13 +104,17 @@ class _AdminDutiesScreenState extends State<AdminDutiesScreen> {
                       return const ErrorView(
                         title: "Jesteś offline",
                         message: "Połącz się z internetem, żeby zobaczyć przydzielone dyżury.",
+                        bottomSpace: fabBottomSpace,
                       );
                     }
-                    if (data.fromCache) return LoadingView();
+                    if (data.fromCache) {
+                      return LoadingView(bottomSpace: fabBottomSpace);
+                    }
                     return InfoView(
                       icon: Icons.assignment_ind_outlined,
                       title: 'Brak dyżurów w tym tygodniu',
                       message: 'Przydziel dyżury, aby mieszkanki zobaczyły swój grafik.',
+                      bottomSpace: fabBottomSpace,
                     );
                   }
 

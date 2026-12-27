@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'dart:async';
 
+import '../../../constants.dart';
 import '../../../models/app_user.dart';
 import '../../../models/firestore_collections.dart';
 import '../../../models/live_list.dart';
@@ -69,10 +70,13 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
           stream: _userStream,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return LoadingView();
+              return LoadingView(bottomSpace: fabBottomSpace);
             }
             if (snapshot.hasError) {
-              return ErrorView(error: snapshot.error);
+              return ErrorView(
+                error: snapshot.error,
+                bottomSpace: fabBottomSpace,
+              );
             }
 
             final data = snapshot.data!;
@@ -83,13 +87,17 @@ class _AdminResidentsScreenState extends State<AdminResidentsScreen> {
                 return const ErrorView(
                   title: "Jesteś offline",
                   message: "Połącz się z internetem, żeby zobaczyć mieszkanki.",
+                  bottomSpace: fabBottomSpace,
                 );
               }
-              if (data.fromCache) return LoadingView();
+              if (data.fromCache) {
+                return LoadingView(bottomSpace: fabBottomSpace);
+              }
               return const InfoView(
                 icon: Icons.group_outlined,
                 title: 'Brak mieszkanek',
                 message: 'Dodaj pierwszą mieszkankę.',
+                bottomSpace: fabBottomSpace,
               );
             }
 

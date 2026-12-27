@@ -6,6 +6,7 @@ import 'package:bursa_app/services/laundry/laundry_repository.dart';
 import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../constants.dart';
 import '../../../models/live_list.dart';
 import '../../../models/machine.dart';
 import '../../../services/laundry/laundry_exception.dart';
@@ -68,10 +69,13 @@ class _AdminLaundryScreenState extends State<AdminLaundryScreen> {
           stream: _machineStream,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return LoadingView();
+              return LoadingView(bottomSpace: fabBottomSpace);
             }
             if (snapshot.hasError) {
-              return ErrorView(error: snapshot.error);
+              return ErrorView(
+                error: snapshot.error,
+                bottomSpace: fabBottomSpace,
+              );
             }
 
             final data = snapshot.data!;
@@ -82,13 +86,17 @@ class _AdminLaundryScreenState extends State<AdminLaundryScreen> {
                 return const ErrorView(
                   title: "Jesteś offline",
                   message: "Połącz się z internetem, żeby zobaczyć pralki.",
+                  bottomSpace: fabBottomSpace,
                 );
               }
-              if (data.fromCache) return LoadingView();
+              if (data.fromCache) {
+                return LoadingView(bottomSpace: fabBottomSpace);
+              }
               return InfoView(
                 icon: Icons.local_laundry_service_outlined,
                 title: 'Brak pralek',
                 message: 'Nie dodano jeszcze żadnej pralki.',
+                bottomSpace: fabBottomSpace,
               );
             }
 

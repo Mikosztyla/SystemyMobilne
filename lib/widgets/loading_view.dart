@@ -1,10 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
 class LoadingView extends StatelessWidget {
-  const LoadingView({super.key});
+  final double bottomSpace;
+
+  const LoadingView({super.key, this.bottomSpace = 0});
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: CircularProgressIndicator());
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomSpace),
+      child: const Center(child: CircularProgressIndicator()),
+    );
   }
 }

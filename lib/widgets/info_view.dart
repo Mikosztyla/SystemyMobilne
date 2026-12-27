@@ -4,12 +4,14 @@ class InfoView extends StatelessWidget {
   final IconData icon;
   final String title;
   final String message;
+  final double bottomSpace;
 
   const InfoView({
     super.key,
     required this.icon,
     required this.title,
     required this.message,
+    this.bottomSpace = 0,
   });
 
   @override
@@ -19,7 +21,7 @@ class InfoView extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(40),
+        padding: EdgeInsets.fromLTRB(40, 40, 40, 40 + bottomSpace),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

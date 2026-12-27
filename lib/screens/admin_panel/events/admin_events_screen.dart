@@ -7,6 +7,7 @@ import 'package:bursa_app/services/connectivity_service.dart';
 import 'package:bursa_app/widgets/loading_view.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../constants.dart';
 import '../../../models/event.dart';
 import '../../../models/live_list.dart';
 import '../../../services/event/event_exception.dart';
@@ -117,10 +118,13 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting &&
                       !snapshot.hasData) {
-                    return LoadingView();
+                    return LoadingView(bottomSpace: fabBottomSpace);
                   }
                   if (snapshot.hasError) {
-                    return ErrorView(error: snapshot.error);
+                    return ErrorView(
+                      error: snapshot.error,
+                      bottomSpace: fabBottomSpace,
+                    );
                   }
 
                   final data = snapshot.data!;
@@ -130,19 +134,24 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
                     if (offline) {
                       return const ErrorView(
                         title: "Jesteś offline",
-                        message:
-                            "Połącz się z internetem, żeby zobaczyć wydarzenia.",
+                        message: "Połącz się z internetem, żeby zobaczyć wydarzenia.",
+                        bottomSpace: fabBottomSpace,
                       );
                     }
-                    if (data.fromCache) return LoadingView();
+                    if (data.fromCache) {
+                      return LoadingView(bottomSpace: fabBottomSpace);
+                    }
                     return InfoView(
-                      icon: _past ? Icons.history : Icons.event_available_outlined,
+                      icon: _past
+                          ? Icons.history
+                          : Icons.event_available_outlined,
                       title: _past
                           ? 'Brak minionych wydarzeń'
                           : 'Brak nadchodzących wydarzeń',
                       message: _past
                           ? 'Zakończone wydarzenia pojawią się tutaj.'
                           : 'Dodaj wydarzenie, aby mieszkanki mogły je zobaczyć.',
+                      bottomSpace: fabBottomSpace,
                     );
                   }
 
@@ -160,7 +169,10 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
                                   startOfDay(events[i].start) !=
                                       startOfDay(events[i - 1].start)) ...[
                                 if (i != 0) SizedBox(height: 8),
-                                DayHeader(date: events[i].start, showYear: true),
+                                DayHeader(
+                                  date: events[i].start,
+                                  showYear: true,
+                                ),
                                 SizedBox(height: 8),
                               ],
                               EventTileAdmin(
@@ -180,7 +192,10 @@ class _AdminEventScreenState extends State<AdminEventsScreen> {
                                   style: TextButton.styleFrom(
                                     textStyle: const TextStyle(fontSize: 18),
                                   ),
-                                  icon: Icon(Icons.expand_more_rounded, size: 24),
+                                  icon: Icon(
+                                    Icons.expand_more_rounded,
+                                    size: 24,
+                                  ),
                                   label: Text("Pokaż starsze"),
                                 ),
                               ),
