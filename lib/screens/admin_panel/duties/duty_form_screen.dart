@@ -1,5 +1,6 @@
 import "package:bursa_app/constants.dart";
 import "package:bursa_app/models/duty.dart";
+import "package:bursa_app/screens/admin_panel/duties/room_tile.dart";
 import "package:bursa_app/screens/utils/room_utils.dart";
 import "package:bursa_app/theme/duty_colors.dart";
 import "package:material_ui/material_ui.dart";
@@ -45,12 +46,8 @@ class _DutyFormScreenState extends State<DutyFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme
-        .of(context)
-        .textTheme;
-    final colorScheme = Theme
-        .of(context)
-        .colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
     final dutyColors = Theme.of(context).extension<DutyColors>()!;
 
     return Scaffold(
@@ -68,42 +65,37 @@ class _DutyFormScreenState extends State<DutyFormScreen> {
               runSpacing: 8,
               children: [
                 for (final type in DutyType.values)
-                  if(!_isEditing || type == _type) ...[
+                  if (!_isEditing || type == _type) ...[
                     ChoiceChip(
                       avatar: Icon(type.icon, size: 18),
                       label: Text(
                         _taken[type] == null
                             ? type.label
-                            : '${type.label} · ${formatRooms(
-                            _taken[type]!.roomNumbers, short: true)}',
+                            : '${type.label} · ${formatRooms(_taken[type]!.roomNumbers, short: true)}',
                       ),
                       selected: _type == type,
                       onSelected: _isEditing
                           ? (_) {}
                           : _taken[type] != null
                           ? null
-                          : (_) =>
-                          setState(() {
-                            _type = type;
-                            _typeError = null;
-                          }),
+                          : (_) => setState(() {
+                              _type = type;
+                              _typeError = null;
+                            }),
                       showCheckmark: false,
-                      selectedColor: dutyColors
-                          .forType(type)
-                          .background,
+                      selectedColor: dutyColors.forType(type).background,
                     ),
-                  ]
+                  ],
               ],
             ),
           ),
-          SizedBox(height: 12,),
+          SizedBox(height: 12),
           LabeledInputField(
             label: 'Pokoje',
             child: GridView(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              gridDelegate:
-              const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 5,
                 mainAxisSpacing: 6,
                 crossAxisSpacing: 6,
@@ -111,16 +103,15 @@ class _DutyFormScreenState extends State<DutyFormScreen> {
               ),
               children: [
                 for (final room in _rooms)
-                  _RoomTile(
+                  RoomTile(
                     room: room,
                     selected: _roomsAssigned.contains(room),
-                    onTap: () =>
-                        setState(() {
-                          if (!_roomsAssigned.remove(room)) {
-                            _roomsAssigned.add(room);
-                          }
-                          _roomsError = null;
-                        }),
+                    onTap: () => setState(() {
+                      if (!_roomsAssigned.remove(room)) {
+                        _roomsAssigned.add(room);
+                      }
+                      _roomsError = null;
+                    }),
                   ),
               ],
             ),
@@ -139,12 +130,20 @@ class _DutyFormScreenState extends State<DutyFormScreen> {
                 if (error != null) ...[
                   Row(
                     children: [
-                      Icon(Icons.error_outline_rounded, size: 18,
-                          color: colorScheme.error),
+                      Icon(
+                        Icons.error_outline_rounded,
+                        size: 18,
+                        color: colorScheme.error,
+                      ),
                       const SizedBox(width: 6),
-                      Expanded(child: Text(
-                          error, style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.error,))),
+                      Expanded(
+                        child: Text(
+                          error,
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colorScheme.error,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -153,19 +152,17 @@ class _DutyFormScreenState extends State<DutyFormScreen> {
                 onPressed: _isSaving ? null : _save,
                 child: _isSaving
                     ? Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    const Text("Zapisuję"),
-                  ],
-                )
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2.5),
+                          ),
+                          const SizedBox(width: 12),
+                          const Text("Zapisuję"),
+                        ],
+                      )
                     : Text(_isEditing ? "Zapisz zmiany" : "Dodaj dyżur"),
               ),
             ],
@@ -191,8 +188,7 @@ class _DutyFormScreenState extends State<DutyFormScreen> {
       start: _start,
       floor: _floor,
       type: _type!,
-      roomNumbers: _roomsAssigned.toList()
-        ..sort(),
+      roomNumbers: _roomsAssigned.toList()..sort(),
     );
 
     try {
@@ -209,7 +205,9 @@ class _DutyFormScreenState extends State<DutyFormScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Dodano: ${_type!.label} · ${formatRooms(duty.roomNumbers)}"),
+          content: Text(
+            "Dodano: ${_type!.label} · ${formatRooms(duty.roomNumbers)}",
+          ),
         ),
       );
 
@@ -223,8 +221,7 @@ class _DutyFormScreenState extends State<DutyFormScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '${_type!.label} jest już przypisana: ${formatRooms(
-                e.existing.roomNumbers)}',
+            '${_type!.label} jest już przypisana: ${formatRooms(e.existing.roomNumbers)}',
           ),
         ),
       );
@@ -239,61 +236,5 @@ class _DutyFormScreenState extends State<DutyFormScreen> {
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
-  }
-}
-
-class _RoomTile extends StatelessWidget {
-  final int room;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _RoomTile({
-    required this.room,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme
-        .of(context)
-        .colorScheme;
-    final textTheme = Theme
-        .of(context)
-        .textTheme;
-
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: 'Pokój $room',
-      excludeSemantics: true,
-      child: Material(
-        color: selected
-            ? colorScheme.primaryContainer
-            : colorScheme.surfaceContainerLow,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: BorderSide(
-            color: selected ? colorScheme.primary : Colors.transparent,
-            width: 2,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Center(
-            child: Text(
-              '$room',
-              style: textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: selected
-                    ? colorScheme.onPrimaryContainer
-                    : colorScheme.onSurface,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
