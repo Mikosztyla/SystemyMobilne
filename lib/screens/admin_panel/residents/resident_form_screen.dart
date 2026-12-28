@@ -112,7 +112,7 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        flex: 3,
+                        flex: 5,
                         child: LabeledInputField(
                           label: "Piętro",
                           child: SegmentedButton<int>(
@@ -135,13 +135,17 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        flex: 1,
+                        flex: 2,
                         child: LabeledInputField(
                           label: "Pokój",
                           child: DropdownButtonFormField<int>(
                             initialValue: _room,
                             key: ValueKey(_floor),
                             menuMaxHeight: 320,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                            ),
                             items: [
                               for (final room in roomsOnFloor(_floor))
                                 DropdownMenuItem(
@@ -161,31 +165,33 @@ class _ResidentFormScreenState extends State<ResidentFormScreen> {
                     const SizedBox(height: 16),
                     LabeledInputField(
                       label: "Rola",
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: ChoiceTile(
-                              icon: Icons.person_outline_rounded,
-                              label: "Mieszkanka",
-                              selected: _role == UserRole.resident,
-                              colors: adminColors.residents,
-                              onTap: () => _onRoleChanged(UserRole.resident),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: ChoiceTile(
-                              icon: Icons.admin_panel_settings_outlined,
-                              label: "Administrator",
-                              selected: _role == UserRole.admin,
-                              colors: ColorPair(
-                                background: colorScheme.primaryContainer,
-                                foreground: colorScheme.onPrimaryContainer,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: IntrinsicWidth(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              ChoiceTile(
+                                icon: Icons.person_outline_rounded,
+                                label: "Mieszkanka",
+                                selected: _role == UserRole.resident,
+                                colors: adminColors.residents,
+                                onTap: () => _onRoleChanged(UserRole.resident),
                               ),
-                              onTap: () => _onRoleChanged(UserRole.admin),
-                            ),
+                              const SizedBox(height: 12),
+                              ChoiceTile(
+                                icon: Icons.admin_panel_settings_outlined,
+                                label: "Administrator",
+                                selected: _role == UserRole.admin,
+                                colors: ColorPair(
+                                  background: colorScheme.primaryContainer,
+                                  foreground: colorScheme.onPrimaryContainer,
+                                ),
+                                onTap: () => _onRoleChanged(UserRole.admin),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ],
