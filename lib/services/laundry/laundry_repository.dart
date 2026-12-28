@@ -61,14 +61,15 @@ class LaundryRepository {
   Stream<FeeCollection?> watchNextFeeCollection() {
     return _db
         .collection(FirestoreCollections.events)
-        .where("type", isEqualTo: EventType.payment.name)
+        .where(EventFields.type, isEqualTo: EventType.payment.name)
         .snapshots()
         .map((snapshot) {
           final now = DateTime.now();
           final today = DateTime(now.year, now.month, now.day);
           FeeCollection? next;
           for (final doc in snapshot.docs) {
-            final start = (doc.data()[EventFields.start] as Timestamp?)?.toDate();
+            final start = (doc.data()[EventFields.start] as Timestamp?)
+                ?.toDate();
             if (start == null || start.isBefore(today)) continue;
             if (next == null || start.isBefore(next.start)) {
               next = (
@@ -112,7 +113,9 @@ class LaundryRepository {
         final snapshot = await tx.get(machineRef);
         final data = snapshot.data();
         if (data == null) {
-          throw const LaundryException("Tego urządzenia nie ma już w systemie.");
+          throw const LaundryException(
+            "Tego urządzenia nie ma już w systemie.",
+          );
         }
         final fresh = Machine.fromMap(snapshot.id, data);
         final startedAt = DateTime.now();
@@ -120,9 +123,7 @@ class LaundryRepository {
           throw const LaundryException("To urządzenie ma awarię.");
         }
         if (fresh.isBusyAt(startedAt) && !replaceRunning) {
-          throw const LaundryException(
-            "Ktoś właśnie uruchomił to urządzenie.",
-          );
+          throw const LaundryException("Ktoś właśnie uruchomił to urządzenie.");
         }
 
         final session = LaundrySession(
@@ -203,7 +204,8 @@ class LaundryRepository {
     final machineRef = _machines.doc();
     try {
       await machineRef.set(machine.toMap());
-    } on FirebaseException catch (_) {
+    } on FirebaseException catch (e) {
+      debugPrint("addMachine: $e");
       throw const LaundryException(
         "Nie udało się dodać urządzenia. Spróbuj ponownie.",
       );
@@ -216,17 +218,15 @@ class LaundryRepository {
     }
 
     try {
-      await FirebaseFirestore.instance
-          .collection(FirestoreCollections.machines)
-          .doc(machine.id)
-          .update({
-            MachineFields.name: machine.name,
-            MachineFields.outOfOrder: machine.outOfOrder,
-            MachineFields.place: machine.place,
-            MachineFields.priceGrosze: machine.priceGrosze,
-            MachineFields.qrCode: machine.qrCode,
-          });
-    } on FirebaseException catch (_) {
+      await _machines.doc(machine.id).update({
+        MachineFields.name: machine.name,
+        MachineFields.outOfOrder: machine.outOfOrder,
+        MachineFields.place: machine.place,
+        MachineFields.priceGrosze: machine.priceGrosze,
+        MachineFields.qrCode: machine.qrCode,
+      });
+    } on FirebaseException catch (e) {
+      debugPrint("updateMachine: $e");
       throw const LaundryException(
         "Nie udało się zapisać zmian. Spróbuj ponownie.",
       );

@@ -63,7 +63,8 @@ class ResidentRepository {
         'network-request-failed' => 'Brak połączenia z internetem',
         _ => 'Nie udało się dodać osoby. Spróbuj ponownie',
       });
-    } on FirebaseException catch (_) {
+    } on FirebaseException catch (e) {
+      debugPrint("addResident: $e");
       throw const ResidentException(
         'Nie udało się zapisać danych. Spróbuj ponownie',
       );

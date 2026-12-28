@@ -18,10 +18,7 @@ class DutyRepository {
 
   Stream<LiveList<Duty>> watchWeek(DateTime weekStart, int floor) {
     return _duties
-        .where(
-          DutyFields.start,
-          isEqualTo: weekKey(weekStart),
-        )
+        .where(DutyFields.start, isEqualTo: weekKey(weekStart))
         .where(DutyFields.floor, isEqualTo: floor)
         .snapshots(includeMetadataChanges: true)
         .map((snapshot) {
@@ -62,10 +59,9 @@ class DutyRepository {
 
   Future<void> updateDuty(Duty duty) async {
     try {
-      await FirebaseFirestore.instance
-          .collection(FirestoreCollections.duties)
-          .doc(duty.id)
-          .update({DutyFields.roomNumbers: duty.roomNumbers});
+      await _duties.doc(duty.id).update({
+        DutyFields.roomNumbers: duty.roomNumbers,
+      });
     } on FirebaseException catch (e) {
       if (e.code == 'not-found') {
         throw const DutyException('Błąd - ten przydział został usunięty.');

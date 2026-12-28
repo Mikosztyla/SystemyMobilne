@@ -60,7 +60,8 @@ class EventRepository {
     final eventRef = _events.doc();
     try {
       await eventRef.set(event.toMap());
-    } on FirebaseException catch (_) {
+    } on FirebaseException catch (e) {
+      debugPrint("addEvent: $e");
       throw const EventException(
         "Nie udało się dodać wydarzenia. Spróbuj ponownie",
       );
@@ -80,7 +81,8 @@ class EventRepository {
         EventFields.type: event.type.name,
         EventFields.organizer: event.organizer,
       });
-    } on FirebaseException catch (_) {
+    } on FirebaseException catch (e) {
+      debugPrint("updateEvent: $e");
       throw const EventException(
         "Nie udało się zapisać zmian. Spróbuj ponownie",
       );
@@ -90,7 +92,8 @@ class EventRepository {
   Future<void> deleteEvent(Event event) async {
     try {
       await _events.doc(event.id).delete();
-    } on FirebaseException catch (_) {
+    } on FirebaseException catch (e) {
+      debugPrint("deleteEvent: $e");
       throw const EventException(
         "Nie udało się usunąć wydarzenia. Spróbuj ponownie.",
       );
