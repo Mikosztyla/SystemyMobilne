@@ -1,16 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-
 class EventInfoTile extends StatelessWidget {
   final String title;
   final String? subtitle;
   final IconData? icon;
+  final Color? iconColor;
 
   const EventInfoTile({
     super.key,
     required this.title,
     this.subtitle,
     this.icon,
+    this.iconColor,
   });
 
   @override
@@ -21,7 +22,7 @@ class EventInfoTile extends StatelessWidget {
     return ListTile(
       leading: icon == null
           ? null
-          : Icon(icon, size: 32, color: colorScheme.primary),
+          : Icon(icon, size: 32, color: iconColor ?? colorScheme.primary),
       title: Text(
         title,
         style: textTheme.bodyLarge?.copyWith(
@@ -33,12 +34,12 @@ class EventInfoTile extends StatelessWidget {
       subtitle: subtitle == null
           ? null
           : Text(
-        subtitle!,
-        style: textTheme.bodyMedium?.copyWith(
-          color: colorScheme.onSurfaceVariant,
-          fontSize: 14,
-        ),
-      ),
+              subtitle!,
+              style: textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+                fontSize: 14,
+              ),
+            ),
     );
   }
 }

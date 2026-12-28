@@ -81,22 +81,26 @@ class EventDetails extends StatelessWidget {
             title: dateString[0].toUpperCase() + dateString.substring(1),
             subtitle: "Data",
             icon: Icons.event_outlined,
+            iconColor: eventColors.foreground,
           ),
           EventInfoTile(
             title: event.timeRange,
             subtitle: "Godzina",
             icon: Icons.schedule_outlined,
+            iconColor: eventColors.foreground,
           ),
           EventInfoTile(
             title: event.place,
             subtitle: "Miejsce",
             icon: Icons.location_on_outlined,
+            iconColor: eventColors.foreground,
           ),
           if (event.organizer != null) ...[
             EventInfoTile(
               title: event.organizer!,
               subtitle: "Organizator",
               icon: Icons.person_outline_rounded,
+              iconColor: eventColors.foreground,
             ),
           ],
           if (event.description.isNotEmpty) ...[
