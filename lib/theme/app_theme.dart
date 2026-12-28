@@ -9,10 +9,11 @@ import 'package:bursa_app/theme/event_colors.dart';
 class AppTheme {
   static ThemeData light() {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF5B4B8A),
+      seedColor: const Color(0xFF1D56C8),
       brightness: Brightness.light,
+      primary: const Color(0xFF1D56C8),
+      primaryContainer: const Color(0xFFDCE6FF),
       surface: const Color(0xFFFCF8F3),
-      primaryContainer: const Color(0xFFE7DEFF),
       secondaryContainer: const Color(0xFFEFE6DA),
       onSecondaryContainer: const Color(0xFF3A2F22),
       surfaceContainer: const Color(0xFFF2ECE5),
